@@ -150,7 +150,7 @@ function ambilDaftarLayanan(d) {
     lebarPita: bersihNilai(d.lebarPita),
     biayaInstalasi: Number(d.biayaInstalasi || 0),
     biayaBulanan: Number(d.biayaBulanan || 0),
-    pic: bersihNilai(d.pelA && d.pelA.nama) || bersihNilai(d.pelanggan && d.pelanggan.wakilNama)
+    pic: bersihNilai(d.picLokasi) || bersihNilai(d.pelA && d.pelA.nama) || bersihNilai(d.pelanggan && d.pelanggan.wakilNama)
   }];
 }
 
@@ -163,13 +163,15 @@ function generateKFSHTML(d, isExportMode = false) {
   const cekNonConn = d.jenisLayanan === 'Layanan Non-Connectivity TELKOM' ? '✓' : '&nbsp;';
   const cekBundling = d.jenisLayanan === 'Bundling Layanan Connectivity TELKOM & Solusi' ? '✓' : '&nbsp;';
 
+  const nilaiPicTunggal = bersihNilai(d.picLokasi) || bersihNilai(layananList[0] && layananList[0].pic) || bersihNilai(d.pelA && d.pelA.nama) || bersihNilai(d.pelanggan.wakilNama);
+
   const barisLayananUtama = layananList.map((item, i) => `
     <tr>
       <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle;">${i + 1}</td>
       <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.namaLayanan)}</td>
       <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.paket)}</td>
       <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.alamatInstalasi)}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.pic) || bersihNilai(d.pelA && d.pelA.nama) || bersihNilai(d.pelanggan.wakilNama)}</td>
+      ${i === 0 ? `<td rowspan="${layananList.length}" style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${nilaiPicTunggal}</td>` : ''}
       <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle;">${bersihNilai(item.lebarPita)}</td>
       <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${formatRupiah(item.biayaInstalasi)}</td>
       <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${formatRupiah(item.biayaBulanan)}</td>
@@ -685,10 +687,10 @@ function generateKFSHTML(d, isExportMode = false) {
               <th rowspan="2" style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:middle; width:12%; font-weight:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">KETERANGAN</th>
             </tr>
             <tr>
-              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">ALAMAT INSTALASI</th>
-              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">PIC</th>
-              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">INSTALASI</th>
-              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">BULANAN</th>
+              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">ALAMAT INSTALASI</th>
+              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">PIC</th>
+              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">INSTALASI</th>
+              <th style="border:1px solid #000000; background:#e5e7eb; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">BULANAN</th>
             </tr>
           </thead>
           <tbody>
@@ -759,7 +761,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 1<br>PENGERTIAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 1<br>PENGERTIAN</div>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
@@ -781,13 +783,13 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 2<br>RUANG LINGKUP</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 2<br>RUANG LINGKUP</div>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <p style="text-align:justify; margin:0 0 2px 0; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">TELKOM akan menyediakan Layanan kepada PELANGGAN dan PELANGGAN akan menerima serta menggunakan Layanan dari TELKOM berdasarkan syarat-syarat dan ketentuan-ketentuan yang diatur dalam Kontrak Berlangganan.</p>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
-        <div style="font-weight:normal; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 3<br>HAK DAN KEWAJIBAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 3<br>HAK DAN KEWAJIBAN</div>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
@@ -844,7 +846,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 4<br>PEMBAYARAN DAN TATA CARA PEMBAYARAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 4<br>PEMBAYARAN DAN TATA CARA PEMBAYARAN</div>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
@@ -868,7 +870,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 5<br>RESTITUSI</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 5<br>RESTITUSI</div>
         
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
@@ -918,7 +920,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 6<br>LARANGAN BAGI PELANGGAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 6<br>LARANGAN BAGI PELANGGAN</div>
         
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         
@@ -935,7 +937,7 @@ function generateKFSHTML(d, isExportMode = false) {
           </li>
         </ol>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 7<br>SANKSI-SANKSI</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 7<br>SANKSI-SANKSI</div>
 
 
           <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
@@ -947,7 +949,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:0; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 8<br>PEMBATASAN TANGGUNG JAWAB TELKOM</div>
+        <div style="font-weight:bold; text-align:center; margin-top:0; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 8<br>PEMBATASAN TANGGUNG JAWAB TELKOM</div>
 
           <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <p style="text-align:justify; margin:0 0 1px 0; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">TELKOM dibebaskan dari tanggung jawab atas pembayaran kompensasi atau kerugian yang ditanggung oleh PELANGGAN, baik kerugian langsung ataupun tidak langsung sebagai akibat dari berfungsinya atau tidak berfungsinya sambungan Layanan TELKOM, karena :</p>
@@ -961,7 +963,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
           <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 9<br>KEADAAN KAHAR</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 9<br>KEADAAN KAHAR</div>
 
           <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
@@ -972,7 +974,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
           <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 10<br>PEMUTUSAN KONTRAK</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 10<br>PEMUTUSAN KONTRAK</div>
 
           <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
@@ -998,7 +1000,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 11<br>PENYELESAIAN PERSELISIHAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 11<br>PENYELESAIAN PERSELISIHAN</div>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
@@ -1009,7 +1011,7 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 12<br>PENUTUP</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 12<br>PENUTUP</div>
 
         <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; z-index:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">

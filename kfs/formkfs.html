@@ -22,7 +22,7 @@
             <div style="font-size:11px; opacity:0.8;">TELKOM KFS Workspace</div>
           </div>
         </div>
-        <div class="px-2 pb-2 fw-bold" style="font-size:11px; opacity:0.85;">WORKSPCACE</div>
+        <div class="px-2 pb-2 fw-bold" style="font-size:11px; opacity:0.85;">WORKSPACE</div>
         <ul class="nav flex-column gap-1">
           <li class="nav-item">
             <a href="../pelanggan/pelanggan.html" class="nav-link d-flex justify-content-between align-items-center">
@@ -58,7 +58,7 @@
         <p class="small fw-semibold mb-3">Lengkapi detail pihak dan layanan dari template kontrak.</p>
 
         <form id="kfsStep1Form">
-          <!-- Pilih Pelanggan (Menggunakan input list agar bisa dicari) -->
+          <!-- Pilih Pelanggan -->
           <div class="bg-white rounded-3 p-3 mb-4">
             <label class="form-label small fw-bold">Pilih Pelanggan *</label>
             <input class="form-control border-0 bg-card-gray fw-bold small" list-data list="datalistPelanggan" id="pilihPelanggan" placeholder="Ketik atau pilih nama perusahaan..." required autocomplete="off">
@@ -94,47 +94,26 @@
               <label class="form-label small fw-bold">Tingkat Availability</label>
               <input type="text" id="availability" class="form-control border-0 rounded-3" value="99.5">
             </div>
-            <!-- Tambahan input Delivery Time yang sebelumnya terlewat -->
             <div class="col-md-12">
               <label class="form-label small fw-bold">Jangka Waktu Delivery (Hari)</label>
               <input type="number" id="deliveryTime" class="form-control border-0 rounded-3" placeholder="Contoh : 14" value="14">
             </div>
           </div>
 
-          <!-- Rincian Layanan -->
-          <div class="small fw-bold mb-3"><i class="bi bi-wifi me-1"></i>Rincian Layanan</div>
-          <div class="row g-3 mb-4">
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Nama Layanan*</label>
-              <input type="text" id="namaLayanan" class="form-control border-0 rounded-3" placeholder="Contoh : Astinet" required>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Paket</label>
-              <input type="text" id="paket" class="form-control border-0 rounded-3" placeholder="Nama Paket Layanan">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Lokasi Layanan</label>
-              <input type="text" id="lokasi" class="form-control border-0 rounded-3" placeholder="Kota / Lokasi">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Alamat Instalasi</label>
-              <input type="text" id="alamatInstalasi" class="form-control border-0 rounded-3" placeholder="Alamat Lengkap Instalasi">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Lebar Pita (Kbps)</label>
-              <input type="number" id="lebarPita" class="form-control border-0 rounded-3" value="10000">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Biaya Instalasi (Rp)</label>
-              <input type="number" id="biayaInstalasi" class="form-control border-0 rounded-3" min="0" value="0">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-bold">Biaya Bulanan (Rp)</label>
-              <input type="number" id="biayaBulanan" class="form-control border-0 rounded-3" min="0" value="0">
-            </div>
+          <!-- Rincian Layanan Dinamis -->
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="small fw-bold"><i class="bi bi-wifi me-1"></i>Rincian Layanan</span>
+            <button type="button" id="btnTambahLayanan" class="btn btn-sm btn-outline-dark fw-semibold rounded-3">+ Tambah Layanan</button>
+          </div>
 
-            <!-- Masa Berlaku (Sejajar Dari & Sampai) -->
-            <div class="col-12 mt-3">
+          <!-- Container untuk daftar input layanan -->
+          <div id="containerLayanan" class="d-flex flex-column gap-3 mb-4">
+            <!-- Baris layanan akan dimuat secara dinamis via JS -->
+          </div>
+
+          <!-- Masa Berlaku & Jangka Waktu Kontrak -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 mt-2">
               <label class="form-label small fw-bold mb-1">Masa Berlaku</label>
               <div class="row g-2 align-items-center">
                 <div class="col-md-6 d-flex align-items-center gap-2">
@@ -152,7 +131,6 @@
               <label class="form-label small fw-bold">Jangka Waktu</label>
               <input type="text" id="jangkaWaktu" class="form-control border-0 rounded-3" placeholder="Contoh : 1 Bulan" required>
             </div>
-          
           </div>
 
           <div class="d-flex justify-content-end">
@@ -186,7 +164,6 @@
       inputPelanggan.placeholder = '-- Belum ada pelanggan (Tambah pelanggan dulu) --';
       inputPelanggan.disabled = true;
     } else {
-      // Mengisi datalist untuk fitur pencarian
       datalistPelanggan.innerHTML = pelangganList.map((p, idx) =>
         `<option value="${p.perusahaan.toUpperCase()}" data-idx="${idx}"></option>`
       ).join('');
@@ -201,11 +178,10 @@
       }
     }
 
-    // Validasi saat user mengetik/memilih dari datalist pencarian
     inputPelanggan.addEventListener('input', function() {
       const val = this.value;
       const options = datalistPelanggan.options;
-      inputPelangganIdx.value = ''; // Reset dulu
+      inputPelangganIdx.value = '';
       for (let i = 0; i < options.length; i++) {
         if (options[i].value === val) {
           inputPelangganIdx.value = options[i].getAttribute('data-idx');
@@ -213,6 +189,95 @@
         }
       }
     });
+
+    // --- MANAJEMEN MULTI-LAYANAN DINAMIS ---
+    const containerLayanan = document.getElementById('containerLayanan');
+    const btnTambahLayanan = document.getElementById('btnTambahLayanan');
+
+    function buatBarisLayanan(data = {}) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'card border-0 bg-white rounded-3 p-3 position-item-layanan';
+
+      const valBInst = (data.biayaInstalasi !== undefined && data.biayaInstalasi !== '') ? data.biayaInstalasi : 0;
+      const valBBul = (data.biayaBulanan !== undefined && data.biayaBulanan !== '') ? data.biayaBulanan : 0;
+
+      wrapper.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-telkom judul-item-layanan">Item Layanan</span>
+          <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-Hapus-Layanan" style="font-size:11px;"><i class="bi bi-trash"></i> Hapus</button>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Nama Layanan *</label>
+            <input type="text" class="form-control border-0 bg-light rounded-3 input-nama" placeholder="Contoh : Astinet" value="${data.namaLayanan || ''}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Paket</label>
+            <input type="text" class="form-control border-0 bg-light rounded-3 input-paket" placeholder="Nama Paket Layanan" value="${data.paket || ''}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Lokasi Layanan</label>
+            <input type="text" class="form-control border-0 bg-light rounded-3 input-lokasi" placeholder="Kota / Lokasi" value="${data.lokasi || ''}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Alamat Instalasi</label>
+            <input type="text" class="form-control border-0 bg-light rounded-3 input-alamat" placeholder="Alamat Lengkap Instalasi" value="${data.alamatInstalasi || ''}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Lebar Pita (Kbps)</label>
+            <input type="number" class="form-control border-0 bg-light rounded-3 input-pita" value="${data.lebarPita !== undefined ? data.lebarPita : 10000}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">PIC Lokasi *</label>
+            <input type="text" class="form-control border-0 bg-light rounded-3 input-pic" placeholder="Nama PIC" value="${data.pic || ''}" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Biaya Instalasi (Rp)</label>
+            <input type="number" class="form-control border-0 bg-light rounded-3 input-binst input-biaya-auto" min="0" value="${valBInst}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Biaya Bulanan (Rp)</label>
+            <input type="number" class="form-control border-0 bg-light rounded-3 input-bbul input-biaya-auto" min="0" value="${valBBul}">
+          </div>
+        </div>
+      `;
+
+      // Hilangkan angka 0 otomatis saat diklik/diketik
+      wrapper.querySelectorAll('.input-biaya-auto').forEach(inp => {
+        inp.addEventListener('focus', function() {
+          if (this.value === '0') this.value = '';
+        });
+        inp.addEventListener('input', function() {
+          if (this.value.length > 1 && this.value.startsWith('0')) {
+            this.value = this.value.replace(/^0+/, '');
+          }
+        });
+        inp.addEventListener('blur', function() {
+          if (this.value.trim() === '') this.value = '0';
+        });
+      });
+
+      wrapper.querySelector('.btn-Hapus-Layanan').addEventListener('click', function() {
+        if (containerLayanan.children.length > 1) {
+          wrapper.remove();
+          perbaruiNomorItemLayanan();
+        } else {
+          alert('Minimal harus ada 1 layanan!');
+        }
+      });
+
+      containerLayanan.appendChild(wrapper);
+      perbaruiNomorItemLayanan();
+    }
+
+    function perbaruiNomorItemLayanan() {
+      const items = containerLayanan.querySelectorAll('.position-item-layanan');
+      items.forEach((item, index) => {
+        item.querySelector('.judul-item-layanan').textContent = `Item Layanan #${index + 1}`;
+      });
+    }
+
+    btnTambahLayanan.addEventListener('click', () => buatBarisLayanan());
 
     // Muat draft jika user kembali dari Langkah 2
     const draft = JSON.parse(sessionStorage.getItem('kfs_step1_draft'));
@@ -225,17 +290,18 @@
       document.getElementById('tanggalKontrak').value = draft.tanggalKontrak || '';
       document.getElementById('jenisLayanan').value = draft.jenisLayanan || 'Layanan Connectivity TELKOM';
       document.getElementById('availability').value = draft.availability || '99.5';
-      document.getElementById('namaLayanan').value = draft.namaLayanan || '';
-      document.getElementById('paket').value = draft.paket || '';
-      document.getElementById('lokasi').value = draft.lokasi || '';
-      document.getElementById('alamatInstalasi').value = draft.alamatInstalasi || '';
-      document.getElementById('lebarPita').value = draft.lebarPita !== undefined ? draft.lebarPita : 10000;
-      document.getElementById('biayaInstalasi').value = draft.biayaInstalasi !== undefined ? draft.biayaInstalasi : 0;
-      document.getElementById('biayaBulanan').value = draft.biayaBulanan !== undefined ? draft.biayaBulanan : 0;
       document.getElementById('berlakuDari').value = draft.berlakuDari || '';
       document.getElementById('berlakuSampai').value = draft.berlakuSampai || '';
       document.getElementById('jangkaWaktu').value = draft.jangkaWaktu || '';
       document.getElementById('deliveryTime').value = draft.deliveryTime || '';
+
+      if (Array.isArray(draft.daftarLayanan) && draft.daftarLayanan.length > 0) {
+        draft.daftarLayanan.forEach(item => buatBarisLayanan(item));
+      } else {
+        buatBarisLayanan();
+      }
+    } else {
+      buatBarisLayanan();
     }
 
     document.getElementById('kfsStep1Form').addEventListener('submit', function(e) {
@@ -254,19 +320,21 @@
       }
 
       const pelangganTerpilih = pelangganList[selectedIdx];
-      const bInst = Number(document.getElementById('biayaInstalasi').value || 0);
-      const bBul = Number(document.getElementById('biayaBulanan').value || 0);
+      const itemNodes = containerLayanan.querySelectorAll('.position-item-layanan');
+      const daftarLayananArray = [];
 
-      const satuLayanan = {
-        namaLayanan: document.getElementById('namaLayanan').value.trim(),
-        paket: document.getElementById('paket').value.trim(),
-        lokasi: document.getElementById('lokasi').value.trim(),
-        alamatInstalasi: document.getElementById('alamatInstalasi').value.trim(),
-        lebarPita: document.getElementById('lebarPita').value.trim(),
-        biayaInstalasi: bInst,
-        biayaBulanan: bBul,
-        pic: (pelangganTerpilih && pelangganTerpilih.wakilNama) || '-'
-      };
+      itemNodes.forEach(node => {
+        daftarLayananArray.push({
+          namaLayanan: node.querySelector('.input-nama').value.trim(),
+          paket: node.querySelector('.input-paket').value.trim(),
+          lokasi: node.querySelector('.input-lokasi').value.trim(),
+          alamatInstalasi: node.querySelector('.input-alamat').value.trim(),
+          lebarPita: node.querySelector('.input-pita').value.trim(),
+          pic: node.querySelector('.input-pic').value.trim(),
+          biayaInstalasi: Number(node.querySelector('.input-binst').value || 0),
+          biayaBulanan: Number(node.querySelector('.input-bbul').value || 0)
+        });
+      });
 
       const step1Data = {
         pelIdx: selectedIdx,
@@ -276,14 +344,14 @@
         tanggalKontrak: document.getElementById('tanggalKontrak').value,
         availability: document.getElementById('availability').value.trim(),
         jenisLayanan: document.getElementById('jenisLayanan').value,
-        daftarLayanan: [satuLayanan],
-        namaLayanan: satuLayanan.namaLayanan,
-        paket: satuLayanan.paket,
-        lokasi: satuLayanan.lokasi,
-        alamatInstalasi: satuLayanan.alamatInstalasi,
-        lebarPita: satuLayanan.lebarPita,
-        biayaInstalasi: bInst,
-        biayaBulanan: bBul,
+        daftarLayanan: daftarLayananArray,
+        namaLayanan: daftarLayananArray[0].namaLayanan,
+        paket: daftarLayananArray[0].paket,
+        lokasi: daftarLayananArray[0].lokasi,
+        alamatInstalasi: daftarLayananArray[0].alamatInstalasi,
+        lebarPita: daftarLayananArray[0].lebarPita,
+        biayaInstalasi: daftarLayananArray[0].biayaInstalasi,
+        biayaBulanan: daftarLayananArray[0].biayaBulanan,
         biayaLainnya: 0,
         deliveryTime: document.getElementById('deliveryTime').value.trim(),
         berlakuDari: document.getElementById('berlakuDari').value,
