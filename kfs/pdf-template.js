@@ -29,19 +29,20 @@ function bersihNilai(val) {
 function teksBersih(teks, minWidth = '100%') {
   const isi = bersihNilai(teks);
   return `
-    <div style="display:inline-block; width:${minWidth}; min-height:15px; line-height:15px; font-family:Arial, Helvetica, sans-serif; font-size:9pt; color:#000000; padding:0 2px; box-sizing:border-box; vertical-align:bottom;">
-      ${isi ? `<span style="color:#000000;">${isi}</span>` : '&nbsp;'}
+    <div style="display:inline-block; width:${minWidth}; min-width:0; min-height:15px; line-height:15px; font-family:Arial, Helvetica, sans-serif; font-size:9pt; color:#000000; padding:0 2px; box-sizing:border-box; vertical-align:bottom; overflow-wrap:anywhere; word-break:break-word;">
+      ${isi ? `<span style="color:#000000; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${isi}</span>` : '&nbsp;'}
     </div>
   `;
 }
 
 function teksInlineBersih(teks, minWidth = '100px', align = 'center', customColor = '#000000') {
   const isi = bersihNilai(teks);
-  return `<span style="display:inline-block; min-width:${minWidth}; text-align:${align}; padding:0 4px; line-height:1.15; font-family:Arial, Helvetica, sans-serif; font-size:9pt; color:${customColor};">${isi || '&nbsp;'}</span>`;
+  return `<span style="display:inline-block; min-width:${minWidth}; text-align:${align}; padding:0 4px; line-height:1.15; font-family:Arial, Helvetica, sans-serif; font-size:9pt; color:${customColor}; box-sizing:border-box;">${isi || '&nbsp;'}</span>`;
 }
 
 function renderKotakNPWP(npwp) {
-  const d = String(npwp || '').replace(/[^0-9]/g, '').padEnd(15, ' ');
+  const nilaiNpwp = bersihNilai(npwp) || '02863125635';
+  const d = String(nilaiNpwp).replace(/[^0-9]/g, '').padEnd(15, ' ');
   const slots = [
     { v: d[0], sep: false },
     { v: d[1], sep: false },
@@ -66,10 +67,10 @@ function renderKotakNPWP(npwp) {
   ];
 
   return `
-    <table style="border-collapse:collapse; display:inline-table; vertical-align:middle;">
+    <table style="border-collapse:collapse; display:inline-table; vertical-align:middle; font-family:Arial, Helvetica, sans-serif;">
       <tr>
         ${slots.map(s => `
-          <td style="border:1px solid #000000 !important; width:18px; height:20px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt; font-weight:${s.sep ? 'bold' : 'normal'}; padding:0; background:#ffffff !important; color:#cc0000;">
+          <td style="border:1px solid #000000 !important; width:17px; height:19px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt; font-weight:${s.sep ? 'bold' : 'normal'}; padding:0; background:#ffffff !important; color:#cc0000;">
             ${s.v === ' ' ? '&nbsp;' : s.v}
           </td>
         `).join('')}
@@ -79,62 +80,132 @@ function renderKotakNPWP(npwp) {
 }
 
 function renderKotakIdPelanggan(idPel) {
-  const chars = String(idPel || '').trim().padEnd(11, ' ').slice(0, 11);
-  return `<table style="border-collapse:collapse; display:inline-table; vertical-align:middle;"><tr>${
+  const nilaiId = bersihNilai(idPel) || '167739837';
+  const chars = String(nilaiId).trim().padEnd(11, ' ').slice(0, 11);
+  return `<table style="border-collapse:collapse; display:inline-table; vertical-align:middle; font-family:Arial, Helvetica, sans-serif;"><tr>${
     chars.split('').map(ch =>
-      `<td style="border:1px solid #000000 !important; width:18px; height:20px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt; font-weight:normal; padding:0; background:#ffffff !important; color:#000000;">${ch === ' ' ? '&nbsp;' : ch}</td>`
+      `<td style="border:1px solid #000000 !important; width:17px; height:19px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt; font-weight:normal; padding:0; background:#ffffff !important; color:#000000;">${ch === ' ' ? '&nbsp;' : ch}</td>`
     ).join('')
   }</tr></table>`;
 }
 
 function renderLogoTelkom() {
   return `
-    <div style="text-align:right; vertical-align:middle; padding:0;">
-      <img src="../logotelkom-removebg-preview.png" alt="Logo Telkom Indonesia" style="max-height:65px; width:auto; display:inline-block;" />
+    <div style="text-align:right; vertical-align:middle; padding:0; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">
+      <img src="/logotelkom-removebg-preview.png" onerror="this.onerror=null;this.src='../logotelkom-removebg-preview.png';" alt="Logo Telkom Indonesia" style="max-height:62px; max-width:100%; width:auto; display:inline-block;" />
     </div>
   `;
 }
 
-function renderKopHalaman(judulKiriHTML, d, isKontrakAwal = false) {
-  const labelNomorKontrak = isKontrakAwal ? 'Nomor Kontrak Awal' : 'Nomor Kontrak';
+function renderKopHalaman(judulKiriHTML, d) {
   const nomAmandemen = bersihNilai(d.nomorAmandemen);
-  const nomKontrak = bersihNilai(d.nomorKontrak) || 'K.TEL8743/HK810/543/86/2026';
+  const nomKontrak = bersihNilai(d.nomorKontrak) || 'K.TEL4223/HK.810/975/52/2026';
 
   return `
-    <div style="height:36px; line-height:36px; font-size:10.5pt;">&nbsp;</div>
-    <table style="width:100%; border-collapse:collapse; margin-bottom:4px; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:10.5pt;">
+    <br><br><br>
+    <table style="width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:4px; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:10pt;">
       <tr>
-        <td style="width:28%; font-weight:bold; font-size:10.5pt; line-height:1.2; vertical-align:bottom; padding:0; text-align:left; text-transform:uppercase;">
+        <td style="width:28%; font-weight:bold; font-size:10pt; line-height:1.2; vertical-align:bottom; padding:0; text-align:left; text-transform:uppercase; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif;">
           ${judulKiriHTML}
         </td>
-        <td style="width:46%; font-weight:bold; font-size:10.5pt; line-height:1.2; vertical-align:bottom; padding:0; text-align:center;">
+        <td style="width:46%; font-weight:bold; font-size:10pt; line-height:1.2; vertical-align:bottom; padding:0; text-align:center; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif;">
           PERUSAHAAN PERSEROAN (PERSERO)<br>
           PT TELEKOMUNIKASI INDONESIA Tbk
         </td>
-        <td style="width:26%; text-align:right; vertical-align:bottom; padding:0;">
+        <td style="width:26%; text-align:right; vertical-align:bottom; padding:0; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">
           ${renderLogoTelkom()}
         </td>
       </tr>
     </table>
 
-    <div style="height:14px; line-height:14px; font-size:10pt;">&nbsp;</div>
+    <div style="height:12px; line-height:12px; font-size:10pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-    <table style="width:100%; border-collapse:collapse; margin-bottom:4px; font-family:Arial, Helvetica, sans-serif; font-size:10pt; color:#000000;">
+    <table style="width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:4px; font-family:Arial, Helvetica, sans-serif; font-size:10pt; color:#000000;">
       <tr>
-        <td style="width:19%; padding:1px 0; white-space:nowrap; vertical-align:middle;">Nomor ID Pelanggan</td>
-        <td style="width:31%; padding:1px 4px; vertical-align:middle;">${renderKotakIdPelanggan(d.pelanggan.idPelanggan)}</td>
-        <td style="width:19%; padding:1px 4px; white-space:nowrap; vertical-align:middle;">Nomor Amandemen</td>
-        <td style="width:31%; padding:1px 0; vertical-align:middle;">${teksBersih(nomAmandemen)}</td>
+        <td style="width:21%; padding:1px 0; vertical-align:middle; overflow-wrap:break-word; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">Nomor ID Pelanggan</td>
+        <td style="width:29%; padding:1px 4px; vertical-align:middle; overflow:hidden; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">${renderKotakIdPelanggan(d.pelanggan && d.pelanggan.idPelanggan)}</td>
+        <td style="width:20%; padding:1px 4px; vertical-align:middle; overflow-wrap:break-word; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">Nomor Amandemen</td>
+        <td style="width:30%; padding:1px 0; vertical-align:middle; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">${teksBersih(nomAmandemen)}</td>
       </tr>
       <tr>
-        <td colspan="2" style="padding:1px 0;"></td>
-        <td style="padding:1px 4px; white-space:nowrap; vertical-align:middle;">${labelNomorKontrak}</td>
-        <td style="padding:1px 0; vertical-align:middle;">
-          <div style="padding-bottom:1px; font-weight:bold; font-size:10pt;">${nomKontrak}</div>
+        <td colspan="2" style="padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:10pt;"></td>
+        <td style="padding:1px 4px; vertical-align:middle; overflow-wrap:break-word; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">Nomor Kontrak Awal</td>
+        <td style="padding:1px 0; vertical-align:middle; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:10pt;">
+          <div style="padding-bottom:1px; font-weight:bold; font-size:10pt; line-height:1.2; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif;">${nomKontrak}</div>
         </td>
       </tr>
     </table>
-    <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+    <div style="height:22px; line-height:22px; font-size:10pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+  `;
+}
+
+function renderBlokTandaTangan(namaTelkom, jabatanTelkom, namaPelanggan, jabatanPelanggan, marginTop = '4px') {
+  return `
+    <table style="width:100%; margin-top:${marginTop}; border-collapse:collapse; font-size:9pt; table-layout:fixed; font-family:Arial, Helvetica, sans-serif;">
+      <tr>
+        <td style="width:50%; border:1px solid #000000; font-weight:normal; text-align:center; padding:4px; background:#ffffff; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM</td>
+        <td style="width:50%; border:1px solid #000000; font-weight:normal; text-align:center; padding:4px; background:#ffffff; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #000000; height:76px; vertical-align:bottom; padding:4px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"></td>
+        <td style="border:1px solid #000000; height:76px; vertical-align:bottom; padding:4px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"></td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #000000; vertical-align:top; padding:0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif; table-layout:fixed;">
+            <tr style="border-bottom:1px solid #000000;">
+              <td style="width:58px; vertical-align:middle; padding:3px 0 3px 4px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
+              <td style="width:10px; vertical-align:middle; padding:3px 0; text-align:center; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
+              <td style="vertical-align:middle; padding:3px 4px 3px 2px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif; word-break:break-word; overflow-wrap:anywhere;">${namaTelkom}</td>
+            </tr>
+            <tr>
+              <td style="width:58px; vertical-align:middle; padding:3px 0 3px 4px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
+              <td style="width:10px; vertical-align:middle; padding:3px 0; text-align:center; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
+              <td style="vertical-align:middle; padding:3px 4px 3px 2px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif; word-break:break-word; overflow-wrap:anywhere;">${jabatanTelkom}</td>
+            </tr>
+          </table>
+        </td>
+        <td style="border:1px solid #000000; vertical-align:top; padding:0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif; table-layout:fixed;">
+            <tr style="border-bottom:1px solid #000000;">
+              <td style="width:58px; vertical-align:middle; padding:3px 0 3px 4px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
+              <td style="width:10px; vertical-align:middle; padding:3px 0; text-align:center; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
+              <td style="vertical-align:middle; padding:3px 4px 3px 2px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif; word-break:break-word; overflow-wrap:anywhere;">${namaPelanggan}</td>
+            </tr>
+            <tr>
+              <td style="width:58px; vertical-align:middle; padding:3px 0 3px 4px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
+              <td style="width:10px; vertical-align:middle; padding:3px 0; text-align:center; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
+              <td style="vertical-align:middle; padding:3px 4px 3px 2px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif; word-break:break-word; overflow-wrap:anywhere;">${jabatanPelanggan}</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  `;
+}
+
+function renderBlokTandaTanganPolos(namaTelkom, jabatanTelkom, namaPelanggan, jabatanPelanggan, marginTop = '16px') {
+  return `
+    <div style="margin-top:${marginTop}; font-size:9pt; font-family:Arial, Helvetica, sans-serif; color:#000000; overflow:hidden;">
+      <div style="float:left; width:48%; box-sizing:border-box; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+        <div style="text-align:center; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">TELKOM</div>
+        <div style="height:75px;"></div>
+        <div style="font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <div style="padding:2px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"><span style="display:inline-block; width:62px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Nama</span>: ${namaTelkom}</div>
+          <div style="padding:2px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"><span style="display:inline-block; width:62px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Jabatan</span>: ${jabatanTelkom}</div>
+        </div>
+      </div>
+
+      <div style="float:right; width:48%; box-sizing:border-box; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+        <div style="text-align:center; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">PELANGGAN</div>
+        <div style="height:75px;"></div>
+        <div style="font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <div style="padding:2px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"><span style="display:inline-block; width:62px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Nama</span>: ${namaPelanggan}</div>
+          <div style="padding:2px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"><span style="display:inline-block; width:62px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Jabatan</span>: ${jabatanPelanggan}</div>
+        </div>
+      </div>
+      <div style="clear:both;"></div>
+    </div>
   `;
 }
 
@@ -143,47 +214,67 @@ function ambilDaftarLayanan(d) {
     return d.daftarLayanan;
   }
   return [{
-    namaLayanan: bersihNilai(d.namaLayanan),
-    paket: bersihNilai(d.paket),
-    lokasi: bersihNilai(d.lokasi),
-    alamatInstalasi: bersihNilai(d.alamatInstalasi) || bersihNilai(d.lokasi),
-    lebarPita: bersihNilai(d.lebarPita),
-    biayaInstalasi: Number(d.biayaInstalasi || 0),
-    biayaBulanan: Number(d.biayaBulanan || 0),
-    pic: bersihNilai(d.picLokasi) || bersihNilai(d.pelA && d.pelA.nama) || bersihNilai(d.pelanggan && d.pelanggan.wakilNama)
+    namaLayanan: bersihNilai(d.namaLayanan) || 'astinet',
+    paket: bersihNilai(d.paket) || 'indibiz',
+    lokasi: bersihNilai(d.lokasi) || 'banyuwangi',
+    alamatInstalasi: bersihNilai(d.alamatInstalasi) || bersihNilai(d.lokasi) || 'jln raya jember',
+    lebarPita: bersihNilai(d.lebarPita) || '10000',
+    biayaInstalasi: d.biayaInstalasi !== undefined && d.biayaInstalasi !== null ? Number(d.biayaInstalasi) : 2500000,
+    biayaBulanan: d.biayaBulanan !== undefined && d.biayaBulanan !== null ? Number(d.biayaBulanan) : 250000,
+    pic: bersihNilai(d.picLokasi) || bersihNilai(d.pelA && d.pelA.nama) || 'Adara / 085395670923'
   }];
 }
 
 function generateKFSHTML(d, isExportMode = false) {
+  const pelanggan = d.pelanggan || {};
   const layananList = ambilDaftarLayanan(d);
   const totalInstalasi = layananList.reduce((acc, item) => acc + Number(item.biayaInstalasi || 0), 0);
   const totalBulanan = layananList.reduce((acc, item) => acc + Number(item.biayaBulanan || 0), 0);
 
-  const cekConn = d.jenisLayanan === 'Layanan Connectivity TELKOM' ? '✓' : '&nbsp;';
-  const cekNonConn = d.jenisLayanan === 'Layanan Non-Connectivity TELKOM' ? '✓' : '&nbsp;';
-  const cekBundling = d.jenisLayanan === 'Bundling Layanan Connectivity TELKOM & Solusi' ? '✓' : '&nbsp;';
+  const jenisLayananAktif = bersihNilai(d.jenisLayanan) || 'Layanan Connectivity TELKOM';
+  const cekConn = jenisLayananAktif === 'Layanan Connectivity TELKOM' ? '✓' : '&nbsp;';
+  const cekNonConn = jenisLayananAktif === 'Layanan Non-Connectivity TELKOM' ? '✓' : '&nbsp;';
+  const cekBundling = jenisLayananAktif === 'Bundling Layanan Connectivity TELKOM & Solusi' ? '✓' : '&nbsp;';
 
-  const nilaiPicTunggal = bersihNilai(d.picLokasi) || bersihNilai(layananList[0] && layananList[0].pic) || bersihNilai(d.pelA && d.pelA.nama) || bersihNilai(d.pelanggan.wakilNama);
+  const nilaiPicTunggal = bersihNilai(d.picLokasi) || bersihNilai(layananList[0] && layananList[0].pic) || 'Adara / 085395670923';
 
   const barisLayananUtama = layananList.map((item, i) => `
     <tr>
-      <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle;">${i + 1}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.namaLayanan)}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.paket)}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.alamatInstalasi)}</td>
-      ${i === 0 ? `<td rowspan="${layananList.length}" style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${nilaiPicTunggal}</td>` : ''}
-      <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle;">${bersihNilai(item.lebarPita)}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${formatRupiah(item.biayaInstalasi)}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${formatRupiah(item.biayaBulanan)}</td>
-      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle;">${bersihNilai(item.lokasi)}</td>
+      <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${i + 1}</td>
+      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.namaLayanan)}</td>
+      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.paket)}</td>
+      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.alamatInstalasi)}</td>
+      ${i === 0 ? `<td rowspan="${layananList.length}" style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${nilaiPicTunggal}</td>` : ''}
+      <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.lebarPita)}</td>
+      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaInstalasi)}</td>
+      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaBulanan)}</td>
+      <td style="border:1px solid #000000; padding:5px 6px; text-align:center; vertical-align:middle; word-break:break-word; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.lokasi)}</td>
     </tr>
   `).join('');
 
-  const barisKosongLampiran1 = Math.max(0, 5 - layananList.length);
-  let ekstraBarisLampiran1 = '';
-  for (let i = 0; i < barisKosongLampiran1; i++) {
-    ekstraBarisLampiran1 += `<tr><td style="border:1px solid #000000; height:24px;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td><td style="border:1px solid #000000;"></td></tr>`;
-  }
+  const barisLayananLampiran = Array.from(
+    { length: Math.max(layananList.length, 5) },
+    (_, i) => {
+      const item = layananList[i];
+      if (!item) {
+        return `<tr>${Array.from({ length: 9 }, () => '<td style="border:1px solid #000000; height:6mm; padding:2px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"></td>').join('')}</tr>`;
+      }
+
+      return `
+        <tr>
+          <td style="border:1px solid #000000; padding:4px 3px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${i + 1}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.namaLayanan)}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.paket)}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.alamatInstalasi)}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.pic) || nilaiPicTunggal}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.lebarPita)}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaInstalasi)}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaBulanan)}</td>
+          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.keterangan)}</td>
+        </tr>
+      `;
+    }
+  ).join('');
 
   const tglMulai = formatTanggalIndo(d.berlakuDari) || '';
   const tglSelesai = formatTanggalIndo(d.berlakuSampai) || '';
@@ -197,129 +288,167 @@ function generateKFSHTML(d, isExportMode = false) {
 
   const namaTelkom = bersihNilai(d.wakilTelkom && d.wakilTelkom.nama) || 'Azki Zarkasi Muhammad';
   const jabatanTelkom = bersihNilai(d.wakilTelkom && d.wakilTelkom.jabatan) || 'Account Manager';
-  const namaPelanggan = bersihNilai(d.pelanggan && d.pelanggan.wakilNama) || 'Anggita Wardani';
-  const jabatanPelanggan = bersihNilai(d.pelanggan && d.pelanggan.wakilJabatan) || 'Sekertaris';
+  const namaPelanggan = bersihNilai(pelanggan.wakilNama) || 'Jaka Maheswara';
+  const jabatanPelanggan = bersihNilai(pelanggan.wakilJabatan) || 'Wakil';
 
-  const BLUE_HEADER_BOX = 'background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:2px 5px; margin-top:2px; margin-bottom:1px; font-size:9pt; line-height:1.15; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:justify;';
-  const BLUE_SECTION_BAR_NORMAL = 'background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:2px 5px; margin-top:3px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:left;';
-  const CHK_BOX = 'display:inline-block; border:1px solid #000000; width:12px; height:11px; text-align:center; line-height:10px; font-size:9pt; font-weight:normal; background:#ffffff;';
+  const BLUE_HEADER_BOX = 'background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:2px 5px; margin-top:2px; margin-bottom:1px; font-size:9pt; line-height:1.15; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:justify; overflow-wrap:anywhere; word-break:break-word; box-sizing:border-box;';
+  const BLUE_SECTION_BAR_NORMAL = 'background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:2px 5px; margin-top:3px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:left; overflow-wrap:anywhere; word-break:break-word; box-sizing:border-box;';
+  const CHK_BOX = 'display:inline-block; border:1px solid #000000; width:12px; height:11px; text-align:center; line-height:10px; font-size:9pt; font-weight:normal; background:#ffffff; font-family:Arial, Helvetica, sans-serif;';
 
   const PAGE_BASE = isExportMode
-    ? 'background:#ffffff; width:210mm; height:294mm; max-height:294mm; padding:5mm 10mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify; page-break-inside:avoid;'
-    : 'background:#ffffff; width:210mm; height:294mm; max-height:294mm; padding:5mm 10mm; margin:0 auto 12mm auto; box-shadow:0 4px 16px rgba(0,0,0,0.22); font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify;';
+    ? 'background:#ffffff; width:210mm; height:295mm; max-height:295mm; padding:5mm 6mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify; page-break-after:always; break-after:page; page-break-inside:avoid;'
+    : 'background:#ffffff; width:210mm; height:295mm; max-height:295mm; padding:5mm 6mm; margin:0 auto 12mm auto; box-shadow:0 4px 16px rgba(0,0,0,0.22); font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify;';
+
+  const LAST_PAGE_BASE = isExportMode
+    ? 'background:#ffffff; width:210mm; height:295mm; max-height:295mm; padding:5mm 6mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify; page-break-inside:avoid;'
+    : PAGE_BASE;
 
   return `
-    <div id="kfs-printable-root" style="font-family:Arial, Helvetica, sans-serif; color:#000000; text-align:justify; font-size:9pt;">
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      @media print {
+        html, body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 210mm !important;
+          background: #ffffff !important;
+          font-family: Arial, Helvetica, sans-serif !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #kfs-printable-root {
+          width: 210mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          font-family: Arial, Helvetica, sans-serif !important;
+        }
+        #kfs-printable-root .kfs-page {
+          margin: 0 !important;
+          box-shadow: none !important;
+          width: 210mm !important;
+          height: 295mm !important;
+          max-height: 295mm !important;
+          overflow: hidden !important;
+          page-break-inside: avoid !important;
+          break-inside: avoid !important;
+          font-family: Arial, Helvetica, sans-serif !important;
+        }
+      }
+    </style>
+    <div id="kfs-printable-root" style="font-family:Arial, Helvetica, sans-serif; color:#000000; text-align:justify; font-size:9pt; box-sizing:border-box;">
       <!-- ==================== HALAMAN 1 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} text-align:justify;">
-        ${renderKopHalaman('AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d, true)}
+        ${renderKopHalaman('AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d)}
 
         <div style="${BLUE_HEADER_BOX} text-align:justify;">
 1. &nbsp;PERUSAHAAN PERSEROAN (PERSERO) PT TELEKOMUNIKASI INDONESIA Tbk (TELKOM)<br>
           Suatu perusahaan penyedia jasa dan jaringan telekomunikasi yang dibentuk dan didirikan berdasarkan hukum Republik Indonesia, berkedudukan di Jalan Japati Nomor 1 Bandung, Indonesia 40133.<br>
           Diwakili secara sah oleh :
         </div>
-        <div style="padding: 1px 5px;">
-          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+        <div style="padding: 1px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
-              <td style="width:120px; padding:1px 0; text-align:justify;">Nama</td>
-              <td style="width:10px; padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:justify;">${teksBersih(d.wakilTelkom && d.wakilTelkom.nama)}</td>
+              <td style="width:120px; padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Nama</td>
+              <td style="width:10px; padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${teksBersih((d.wakilTelkom && d.wakilTelkom.nama) || 'Azki Zarkasi Muhammad')}</td>
             </tr>
             <tr>
-              <td style="padding:1px 0; text-align:justify;">Jabatan</td>
-              <td style="padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:justify;">${teksBersih(d.wakilTelkom && d.wakilTelkom.jabatan)}</td>
+              <td style="padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Jabatan</td>
+              <td style="padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${teksBersih((d.wakilTelkom && d.wakilTelkom.jabatan) || 'Account Manager')}</td>
             </tr>
             <tr>
-              <td style="padding:1px 0; text-align:justify;">Unit</td>
-              <td style="width:10px; padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:justify;">${teksBersih((d.wakilTelkom && d.wakilTelkom.unit) || 'Telda Banyuwangi - Witel Jatim Timur')}</td>
+              <td style="padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Unit</td>
+              <td style="width:10px; padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${teksBersih((d.wakilTelkom && d.wakilTelkom.unit) || 'Telda Banyuwangi - Witel Jatim Timur')}</td>
             </tr>
           </table>
-          <div style="height:10px; line-height:10px; font-size:9pt;">&nbsp;</div>
+          <div style="height:8px; line-height:8px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         </div>
 
         <div style="${BLUE_HEADER_BOX} text-align:justify;">
 2. &nbsp;PELANGGAN<br>
           Identitas Perusahaan/Institusi
         </div>
-        <div style="padding: 1px 5px;">
-          <table style="width:100%; border-collapse:collapse; font-size:9pt;">
+        <div style="padding: 1px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
-              <td style="width:120px; padding:1px 0; text-align:justify;">Nama</td>
-              <td style="width:10px; padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:justify;">${teksBersih(d.pelanggan.perusahaan)}</td>
+              <td style="width:120px; padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Nama</td>
+              <td style="width:10px; padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${teksBersih(pelanggan.perusahaan || 'PT Askara Mandiri')}</td>
             </tr>
             <tr>
-              <td style="padding:1px 0; vertical-align:top; text-align:justify;">Alamat</td>
-              <td style="padding:1px 0; vertical-align:top;">:</td>
-              <td style="padding:1px 0; text-align:justify;">
-                ${teksBersih(d.pelanggan.alamat)}
-                <div style="margin-top:1px; text-align:right; padding-right:45px;">
-                  Kode Pos &nbsp;${teksInlineBersih(d.pelanggan.kodePos, '70px', 'center', '#000000')}
+              <td style="padding:1px 0; vertical-align:top; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Alamat</td>
+              <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+                ${teksBersih(pelanggan.alamat || 'Jln Soekarno hatta')}
+                <div style="margin-top:2px; text-align:right; padding-right:8px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+                  Kode Pos &nbsp;${teksInlineBersih(pelanggan.kodePos || '68341', '70px', 'center', '#000000')}
                 </div>
               </td>
             </tr>
             <tr>
-              <td style="padding:1px 0; text-align:justify;">NPWP</td>
-              <td style="padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:right;">${renderKotakNPWP(d.pelanggan.npwp)}</td>
+              <td style="padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">NPWP</td>
+              <td style="padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:right; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${renderKotakNPWP(pelanggan.npwp)}</td>
             </tr>
           </table>
         </div>
 
-        <div style="height:14px; line-height:14px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <div style="background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:1.5px 5px; margin-top:2px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:justify;">Diwakili secara sah oleh :</div>
-        <div style="padding: 1px 5px;">
-          <table style="width:100%; border-collapse:collapse; font-size:9pt;">
+        <div style="padding: 1px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
-              <td style="width:120px; padding:1px 0; text-align:justify;">Nama</td>
-              <td style="width:10px; padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:justify;">${teksBersih(d.pelanggan.wakilNama)}</td>
+              <td style="width:120px; padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Nama</td>
+              <td style="width:10px; padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${teksBersih(pelanggan.wakilNama || 'Jaka Maheswara')}</td>
             </tr>
             <tr>
-              <td style="padding:1px 0; text-align:justify;">Jabatan</td>
-              <td style="padding:1px 0;">:</td>
-              <td style="padding:1px 0; text-align:justify;">${teksBersih(d.pelanggan.wakilJabatan)}</td>
+              <td style="padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Jabatan</td>
+              <td style="padding:1px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">:</td>
+              <td style="padding:1px 0; text-align:justify; overflow-wrap:anywhere; word-break:break-word; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${teksBersih(pelanggan.wakilJabatan || 'Wakil')}</td>
             </tr>
           </table>
         </div>
 
-        <div style="height:14px; line-height:14px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">3. &nbsp;LAYANAN</div>
-        <div style="padding: 1px 5px;">
-          <table style="width:100%; border-collapse:collapse; font-size:9pt;">
+        <div style="padding: 1px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
-              <td style="width:54%; padding:1px 0; text-align:justify;">Layanan Connectivity TELKOM</td>
+              <td style="width:54%; padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Layanan Connectivity TELKOM</td>
               <td style="padding:1px 0;"><span style="${CHK_BOX}">${cekConn}</span></td>
             </tr>
             <tr>
-              <td style="padding:1px 0; text-align:justify;">Layanan Non-Connectivity TELKOM</td>
+              <td style="padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Layanan Non-Connectivity TELKOM</td>
               <td style="padding:1px 0;"><span style="${CHK_BOX}">${cekNonConn}</span></td>
             </tr>
             <tr>
-              <td style="padding:1px 0; text-align:justify;">Bundling Layanan Connectivity TELKOM &amp; Solusi</td>
+              <td style="padding:1px 0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Bundling Layanan Connectivity TELKOM &amp; Solusi</td>
               <td style="padding:1px 0;"><span style="${CHK_BOX}">${cekBundling}</span></td>
             </tr>
           </table>
         </div>
 
         <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">Jaminan Layanan</div>
-        <div style="padding: 1px 5px; font-size:9pt; text-align:justify;">
+        <div style="padding: 1px 5px; font-size:9pt; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
           Tingkat Availability ...... %
         </div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; font-size:9pt; margin-top:3px; margin-bottom:1px; font-family:Arial, Helvetica, sans-serif; color:#000000; text-align:justify; padding-left:5px;">Mekanisme Pemenuhan CPE</div>
-        <div style="padding: 1px 5px; font-size:9pt; line-height:1.15; text-align:justify; padding-left:5px;">
+        <div style="font-weight:normal; font-size:9pt; margin-top:2px; margin-bottom:1px; font-family:Arial, Helvetica, sans-serif; color:#000000; text-align:justify; padding-left:5px;">Mekanisme Pemenuhan CPE</div>
+        <div style="padding: 1px 5px; font-size:9pt; line-height:1.15; text-align:justify; padding-left:5px; font-family:Arial, Helvetica, sans-serif;">
           PELANGGAN harus menyiapkan Customer Premises Equipment (CPE) sesuai dengan spesifikasi yang ditentukan TELKOM sebelum proses integrasi.
         </div>
 
-        <div style="height:14px; line-height:14px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <div style="background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:1.5px 5px; margin-top:2px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:justify;">Rincian Layanan</div>
         <table style="width:100%; border-collapse:collapse; margin:2px 0; table-layout:fixed; word-wrap:break-word; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
@@ -351,40 +480,40 @@ function generateKFSHTML(d, isExportMode = false) {
           </tbody>
         </table>
 
-        <div style="height:14px; line-height:14px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <div style="font-size:9pt; line-height:1.15; margin-top:2px; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
           Apabila kolom rincian layanan di atas tidak cukup, rincian layanan akan diuraikan dalam Lampiran I yang merupakan satu kesatuan serta bagian yang tidak terpisahkan dengan Kontrak Berlangganan ini.
         </div>
         <div style="font-size:9pt; line-height:1.15; margin-top:2px; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
-          PELANGGAN akan diberikan masa uji coba layanan maksimum selama 12 (dua belas) hari kalender terhitung sejak tanggal aktivasi yang dituangkan dalam Berita Acara Siap Operasi (BASO). <em style="color:#cc0000;">(layanan temporer tidak diberikan masa uji coba/trial)</em>
+          PELANGGAN akan diberikan masa uji coba layanan maksimum selama 12 (dua belas) hari kalender terhitung sejak tanggal aktivasi yang dituangkan dalam Berita Acara Siap Operasi (BASO). <em style="color:#cc0000; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">(layanan temporer tidak diberikan masa uji coba/trial)</em>
         </div>
         <div style="font-size:9pt; line-height:1.15; margin-top:2px; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
           Tanggal efektif dimulainya penagihan biaya-biaya akan ditentukan dalam Berita Acara Siap Operasi (BASO).
         </div>
 
-        <div style="height:14px; line-height:14px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">4. &nbsp;BIAYA-BIAYA (Rupiah)</div>
-        <div style="padding: 1px 5px;">
+        <div style="padding: 1px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
               <td style="width:45%; padding:1px 0; font-weight:normal; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Biaya Instalasi</td>
-              <td style="width:10px; padding:1px 0; font-weight:normal;">:</td>
+              <td style="width:10px; padding:1px 0; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
               <td style="padding:1px 0; text-align:right; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 Rp &nbsp;<span style="display:inline-block; min-width:160px; text-align:right; padding-right:4px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalInstalasi)}</span>,-
               </td>
             </tr>
             <tr>
               <td style="padding:1px 0; font-weight:normal; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Biaya Langganan Bulanan</td>
-              <td style="width:10px; padding:1px 0; font-weight:normal;">:</td>
+              <td style="width:10px; padding:1px 0; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
               <td style="padding:1px 0; text-align:right; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 Rp &nbsp;<span style="display:inline-block; min-width:160px; text-align:right; padding-right:4px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalBulanan)}</span>,-
               </td>
             </tr>
             <tr>
               <td style="padding:1px 0; font-weight:normal; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Biaya Lainnya (IKG, Biaya Integrasi)</td>
-              <td style="width:10px; padding:1px 0; font-weight:normal;">:</td>
+              <td style="width:10px; padding:1px 0; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
               <td style="padding:1px 0; text-align:right; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 Rp &nbsp;<span style="display:inline-block; min-width:160px; text-align:right; padding-right:4px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(d.biayaLainnya || 0)}</span>,-
               </td>
@@ -393,7 +522,7 @@ function generateKFSHTML(d, isExportMode = false) {
           <div style="margin-top:1px; font-size:9pt; font-style:italic; text-align:justify; font-family:Arial, Helvetica, sans-serif;">Biaya-biaya tersebut di atas belum termasuk PPN</div>
         </div>
 
-        <div style="height:14px; line-height:14px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">5. &nbsp;TATA CARA PEMBAYARAN</div>
         <div style="padding: 1px 5px; font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
@@ -401,46 +530,23 @@ function generateKFSHTML(d, isExportMode = false) {
         </div>
       </div>
 
-      <!-- ==================== HALAMAN 2 (Tanpa Kop Surat) ==================== -->
+      <!-- ==================== HALAMAN 2 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} text-align:justify;">
-        <div style="height:10px; line-height:10px; font-size:9pt;">&nbsp;</div>
-
-        <div style="font-size:9pt; line-height:1.2; text-align:justify; margin-bottom:14px; font-family:Arial, Helvetica, sans-serif;">
-          <br>
+        <br><br><br>
+        <div style="font-size:9pt; line-height:1.2; text-align:justify; margin-bottom:12px; font-family:Arial, Helvetica, sans-serif;">
           PELANGGAN harus melakukan pembayaran paling lambat pada tanggal 20 (dua puluh) setiap bulannya (Tanggal Jatuh Tempo) atau sesuai tanggal jatuh tempo yang tercantum di dalam tagihan (invoice) setiap bulannya, dengan cara transfer ke rekening bank TELKOM atau virtual account yang tercantum di dalam tagihan (invoice), kecuali ditentukan lain berdasarkan suatu instrumen tertulis yang diterbitkan oleh TELKOM. Seluruh biaya yang timbul dari dan/atau berhubungan dengan pembayaran tersebut merupakan tanggung jawab PELANGGAN sendiri.
         </div>
 
-        <div style="
-          background-color:#b0d4ff !important;
-          -webkit-print-color-adjust:exact;
-          print-color-adjust:exact;
-          padding:2px 5px;
-          margin-top:0;
-          margin-bottom:3px;
-          font-size:9pt;
-          line-height:1.15;
-          font-weight:normal;
-          font-family:Arial, Helvetica, sans-serif;
-          color:#000000;
-          text-align:left;
-        ">
+        <div style="background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:2px 5px; margin-top:0; margin-bottom:3px; font-size:9pt; line-height:1.15; font-weight:normal; font-family:Arial, Helvetica, sans-serif; color:#000000; text-align:left;">
 6. &nbsp;JANGKA WAKTU
         </div>
 
-        <div style="
-          padding:0 12px 0 2px;
-          font-size:9pt;
-          line-height:1.15;
-          font-family:Arial, Helvetica, sans-serif;
-          color:#000000;
-          text-align:justify;
-        ">
-
-          <p style="margin:2px 0 14px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+        <div style="padding:0 12px 0 2px; font-size:9pt; line-height:1.15; font-family:Arial, Helvetica, sans-serif; color:#000000; text-align:justify;">
+          <p style="margin:2px 0 12px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             Jangka waktu Kontrak Berlangganan adalah terhitung sejak tanggal mulai jangka waktu delivery Layanan, sampai dengan diselesaikan seluruh hak dan kewajiban TELKOM dan PELANGGAN.
           </p>
 
-          <p style="margin:0 0 14px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+          <p style="margin:0 0 12px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             Jangka waktu Kontrak Berlangganan terhitung sejak tanggal
             <span style="font-weight:normal; letter-spacing:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
               ${tglMulai || '....................'}
@@ -452,14 +558,7 @@ function generateKFSHTML(d, isExportMode = false) {
             dengan rincian sebagai berikut:
           </p>
 
-          <table style="
-            width:100%;
-            border-collapse:collapse;
-            font-size:9pt;
-            font-family:Arial, Helvetica, sans-serif;
-            color:#000000;
-            line-height:1.15;
-          ">
+          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif; color:#000000; line-height:1.15;">
             <tr>
               <td style="width:50%; padding:2px 0; vertical-align:top; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 Jangka waktu delivery
@@ -468,7 +567,6 @@ function generateKFSHTML(d, isExportMode = false) {
                 ${bersihNilai(d.deliveryTime) || '......'} hari
               </td>
             </tr>
-
             <tr>
               <td style="padding:2px 0; vertical-align:top; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 Maksimal sampai dengan tanggal
@@ -479,11 +577,9 @@ function generateKFSHTML(d, isExportMode = false) {
                 </span>
               </td>
             </tr>
-
             <tr>
-              <td colspan="2" style="height:10px;"></td>
+              <td colspan="2" style="height:8px;"></td>
             </tr>
-
             <tr>
               <td style="padding:2px 0; vertical-align:top; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 Jangka waktu Layanan
@@ -492,7 +588,6 @@ function generateKFSHTML(d, isExportMode = false) {
                 ${labelJangkaWaktu.replace(/\s*bulan$/i, '') || '..........'} bulan
               </td>
             </tr>
-
             <tr>
               <td colspan="2" style="padding:2px 0; vertical-align:top; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
                 berlaku sejak tanggal
@@ -507,200 +602,149 @@ function generateKFSHTML(d, isExportMode = false) {
             </tr>
           </table>
 
-          <p style="
-            margin:14px 0 0 0;
-            text-align:justify;
-            line-height:1.15;
-            font-size:9pt;
-            font-family:Arial, Helvetica, sans-serif;
-          ">
+          <p style="margin:12px 0 0 0; text-align:justify; line-height:1.15; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             Jangka waktu tersebut dapat diperpanjang berdasarkan kesepakatan tertulis antara TELKOM dan PELANGGAN. PELANGGAN harus menyampaikan pemberitahuan secara tertulis kepada TELKOM sekurang-kurangnya 30 (tiga puluh) hari sebelum tanggal berakhirnya jangka waktu Kontrak untuk melakukan perpanjangan Layanan berdasarkan Kontrak Berlangganan ini.
           </p>
-
-          <br><br>
-
         </div>
 
-        <div style="background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; margin-top:10px; margin-bottom:1px;">
-          <div style="padding:2px 5px; text-align:left; font-weight:normal;">7. &nbsp;KONTAK PERSON</div>
-          <div style="padding:1.5px 5px; text-align:center; font-weight:normal;">TELKOM</div>
+        <div style="background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; margin-top:14px; margin-bottom:1px;">
+          <div style="padding:2px 5px; text-align:left; font-weight:normal; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">7. &nbsp;KONTAK PERSON</div>
+          <div style="padding:1.5px 5px; text-align:center; font-weight:normal; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">TELKOM</div>
         </div>
-        <div style="padding: 1.5px 5px;">
-          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+        <div style="padding: 1.5px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
               <td style="width:16%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.am && d.am.nama)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.am && d.am.nama)}</td>
               <td style="width:16%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.payroll && d.payroll.nama)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.payroll && d.payroll.nama)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.am && d.am.jabatan)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.am && d.am.jabatan)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.payroll && d.payroll.jabatan)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.payroll && d.payroll.jabatan)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon/GSM *)</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.am && d.am.gsm)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.am && d.am.gsm)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon/GSM *)</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.payroll && d.payroll.gsm)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.payroll && d.payroll.gsm)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon Kantor *)</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.am && d.am.kantor)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.am && d.am.kantor)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon Kantor *)</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.payroll && d.payroll.kantor)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.payroll && d.payroll.kantor)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Faksimil</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.am && d.am.fax)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.am && d.am.fax)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Faksimil</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.payroll && d.payroll.fax)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.payroll && d.payroll.fax)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">E-mail</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.am && d.am.email)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.am && d.am.email)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">E-mail</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.payroll && d.payroll.email)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.payroll && d.payroll.email)}</td>
             </tr>
           </table>
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         </div>
 
         <div style="background-color:#b0d4ff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-weight:normal; padding:1.5px 5px; margin-top:2px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif; text-align:center;">PELANGGAN</div>
-        <div style="padding: 1.5px 5px;">
-          <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+        <div style="padding: 1.5px 5px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+          <table style="width:100%; table-layout:fixed; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             <tr>
               <td style="width:16%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelA && d.pelA.nama)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelA && d.pelA.nama)}</td>
               <td style="width:16%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelB && d.pelB.nama)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelB && d.pelB.nama)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelA && d.pelA.jabatan)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelA && d.pelA.jabatan)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelB && d.pelB.jabatan)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelB && d.pelB.jabatan)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon/GSM *)</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelA && d.pelA.gsm)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelA && d.pelA.gsm)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon/GSM *)</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelB && d.pelB.gsm)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelB && d.pelB.gsm)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon Kantor *)</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih((d.pelA && d.pelA.kantor) || d.pelanggan.telepon)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih((d.pelA && d.pelA.kantor) || pelanggan.telepon)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Telepon Kantor *)</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelB && d.pelB.kantor)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelB && d.pelB.kantor)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Faksimil</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelA && d.pelA.fax)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelA && d.pelA.fax)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Faksimil</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelB && d.pelB.fax)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelB && d.pelB.fax)}</td>
             </tr>
             <tr>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">E-mail</td>
-              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelA && d.pelA.email)}</td>
+              <td style="width:34%; padding:1px 10px 1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelA && d.pelA.email)}</td>
               <td style="padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">E-mail</td>
-              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${teksBersih(d.pelB && d.pelB.email)}</td>
+              <td style="width:34%; padding:1px 0; text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; overflow-wrap:anywhere; word-break:break-word;">${teksBersih(d.pelB && d.pelB.email)}</td>
             </tr>
           </table>
           <div style="font-size:9pt; margin-top:1px; text-align:justify; font-family:Arial, Helvetica, sans-serif;">*) : wajib diisi</div>
-
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
-
+          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         </div>
 
         <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">8. &nbsp;LAIN-LAIN</div>
         <div style="padding: 1.5px 5px; font-size:9pt; line-height:1.24; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
           Syarat-syarat dan ketentuan-ketentuan yang belum diatur dalam Kontrak Berlangganan ini akan diatur dalam lampiran-lampiran yang merupakan satu bagian yang tidak terpisahkan dengan Kontrak Berlangganan ini.<br>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
           Dengan menandatangani Kontrak Berlangganan ini, kami menyatakan: (i) seluruh data dan informasi yang kami berikan dalam Kontrak Berlangganan adalah lengkap, benar dan akurat; (ii) telah membaca, memahami dan menyetujui untuk tunduk kepada seluruh syarat dan ketentuan Kontrak Berlangganan ini berikut seluruh lampiran dan tambahannya yang merupakan bagian dan satu kesatuan yang tidak terpisahkan dengan Kontrak Berlangganan ini.
 
           <div style="text-align:right; margin-top:6px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             ${teksInlineBersih(kotaSurat, '105px', 'center')}, ${teksInlineBersih(tglSurat, '125px', 'center')}
           </div>
-          
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
 
-          <table style="width:100%; margin-top:4px; border-collapse:collapse; font-size:9pt; table-layout:fixed; font-family:Arial, Helvetica, sans-serif;">
-            <tr>
-              <td style="width:50%; border:1px solid #000000; font-weight:normal; text-align:center; padding:4px; background:#ffffff; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM</td>
-              <td style="width:50%; border:1px solid #000000; font-weight:normal; text-align:center; padding:4px; background:#ffffff; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #000000; height:80px; vertical-align:bottom; padding:4px;"><br><br><br><br><br><br></td>
-              <td style="border:1px solid #000000; height:80px; vertical-align:bottom; padding:4px;"><br><br><br><br><br><br></td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #000000; vertical-align:top; padding:4px;">
-                <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
-                  <tr>
-                    <td style="width:55px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-                    <td style="width:10px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${namaTelkom}</td>
-                  </tr>
-                  <tr>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${jabatanTelkom}</td>
-                  </tr>
-                </table>
-              </td>
-              <td style="border:1px solid #000000; vertical-align:top; padding:4px;">
-                <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
-                  <tr>
-                    <td style="width:55px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-                    <td style="width:10px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${namaPelanggan}</td>
-                  </tr>
-                  <tr>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${jabatanPelanggan}</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
+          <div style="height:8px; line-height:8px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+
+          ${renderBlokTandaTangan(namaTelkom, jabatanTelkom, namaPelanggan, jabatanPelanggan, '4px')}
         </div>
       </div>
 
       <!-- ==================== HALAMAN 3 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} text-align:justify;">
-        ${renderKopHalaman('LAMPIRAN I<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d, false)}
+        ${renderKopHalaman('LAMPIRAN I<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d)}
 
-        <div style="font-weight:normal; text-align:center; padding:2px 5px; margin-top:3px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif;">RINCIAN LAYANAN</div>
+        <div style="font-weight:bold; text-align:center; padding:2px 5px; margin-top:3px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif;">RINCIAN LAYANAN</div>
         <br>
         <table style="width:100%; border-collapse:collapse; margin:0 0 4px 0; table-layout:fixed; word-wrap:break-word; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
           <thead>
             <tr>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 3px; text-align:center; vertical-align:middle; width:26px; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">NO</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:12%; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LAYANAN</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:11%; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PAKET</th>
-              <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:29%; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LOKASI</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:10%; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LEBAR PITA<br>(Kbps)</th>
-              <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:22%; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BIAYA</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:12%; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">KETERANGAN</th>
+              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 3px; text-align:center; vertical-align:middle; width:26px; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">NO</th>
+              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:12%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LAYANAN</th>
+              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:11%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PAKET</th>
+              <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:28%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LOKASI</th>
+              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:9%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LEBAR PITA<br>(Kbps)</th>
+              <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:22%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BIAYA</th>
+              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:13%; white-space:nowrap; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">KETERANGAN</th>
             </tr>
             <tr>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">ALAMAT INSTALASI</th>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PIC</th>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">INSTALASI</th>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BULANAN</th>
+              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">ALAMAT INSTALASI</th>
+              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PIC</th>
+              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">INSTALASI</th>
+              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BULANAN</th>
             </tr>
           </thead>
           <tbody>
-            ${barisLayananUtama}
-            ${ekstraBarisLampiran1}
+            ${barisLayananLampiran}
             <tr>
-              <td colspan="6" style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">JUMLAH</td>
-              <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalInstalasi)}</td>
-              <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalBulanan)}</td>
+              <td colspan="6" style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">JUMLAH</td>
+              <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalInstalasi)}</td>
+              <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalBulanan)}</td>
               <td style="border:1px solid #000000; padding:5px 4px; vertical-align:middle; font-size:9pt; font-family:Arial, Helvetica, sans-serif;"></td>
             </tr>
           </tbody>
@@ -711,60 +755,21 @@ function generateKFSHTML(d, isExportMode = false) {
           <span style="font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Keterangan:</span><br>
           Untuk jenis layanan yang membutuhkan alat atau perangkat disisi PELANGGAN, maka alat atau perangkat tersebut akan tetap merupakan milik TELKOM dan tidak menjadi milik PELANGGAN. Setelah berakhirnya jangka waktu Kontrak, TELKOM akan membongkar <em>(dismantle)</em> alat atau perangkat tersebut. Pelanggan dengan ini menjamin untuk bekerjasama dan memberikan bantuan yang diperlukan secara wajar untuk pembongkaran <em>(dismantling)</em> alat atau perangkat tersebut.
           <br><br>
-          <table style="width:100%; margin-top:12px; border-collapse:collapse; font-size:9pt; table-layout:fixed; font-family:Arial, Helvetica, sans-serif;">
-            <tr>
-              <td style="width:50%; border:1px solid #000000; font-weight:normal; text-align:center; padding:4px; background:#ffffff; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM</td>
-              <td style="width:50%; border:1px solid #000000; font-weight:normal; text-align:center; padding:4px; background:#ffffff; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #000000; height:80px; vertical-align:bottom; padding:4px;"><br><br><br><br><br><br></td>
-              <td style="border:1px solid #000000; height:80px; vertical-align:bottom; padding:4px;"><br><br><br><br><br><br></td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #000000; vertical-align:top; padding:4px;">
-                <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
-                  <tr>
-                    <td style="width:55px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-                    <td style="width:10px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${namaTelkom}</td>
-                  </tr>
-                  <tr>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${jabatanTelkom}</td>
-                  </tr>
-                </table>
-              </td>
-              <td style="border:1px solid #000000; vertical-align:top; padding:4px;">
-                <table style="width:100%; border-collapse:collapse; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
-                  <tr>
-                    <td style="width:55px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Nama</td>
-                    <td style="width:10px; vertical-align:top; padding:2px 0; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${namaPelanggan}</td>
-                  </tr>
-                  <tr>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Jabatan</td>
-                    <td style="vertical-align:top; padding:2px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">:</td>
-                    <td style="vertical-align:top; padding:2px 0; font-weight:normal; border-bottom:1px solid #000000; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${jabatanPelanggan}</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
+          ${renderBlokTandaTanganPolos(namaTelkom, jabatanTelkom, namaPelanggan, jabatanPelanggan, '16px')}
         </div>
       </div>
 
       <!-- ==================== HALAMAN 4 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} font-family:Arial, Helvetica, sans-serif; font-size:9pt; line-height:1.18; text-align:justify;">
-        ${renderKopHalaman('LAMPIRAN II<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d, false)}
+        ${renderKopHalaman('LAMPIRAN II<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d)}
 
         <div style="background-color:transparent !important; font-weight:normal; text-align:center; margin-bottom:2px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">SYARAT-SYARAT DAN KETENTUAN-KETENTUAN BERLANGGANAN</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 1<br>PENGERTIAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 1<br>PENGERTIAN</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Layanan adalah layanan telekomunikasi dari TELKOM yang menyediakan jaringan komunikasi data secara khusus (private) dan internet untuk PELANGGAN sebagaimana disepakati dan tercantum dalam Kontrak Berlangganan dan/atau Lampiran I (Rincian Layanan) Kontrak Berlangganan dan/atau setiap amandemen, perubahan dan/atau tambahannya yang dibuat dari waktu ke waktu.</li>
@@ -782,17 +787,17 @@ function generateKFSHTML(d, isExportMode = false) {
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kontrak Berlangganan adalah Kontrak Berlangganan berikut Lampiran I (Rincian Layanan) dan Lampiran II (Syarat-Syarat dan Ketentuan-Ketentuan Berlangganan) termasuk seluruh amandemen, perubahan dan tambahan beserta seluruh dokumen yang dibuat berdasarkan Kontrak Berlangganan ini dari waktu ke waktu.</li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 2<br>RUANG LINGKUP</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 2<br>RUANG LINGKUP</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <p style="text-align:justify; margin:0 0 2px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">TELKOM akan menyediakan Layanan kepada PELANGGAN dan PELANGGAN akan menerima serta menggunakan Layanan dari TELKOM berdasarkan syarat-syarat dan ketentuan-ketentuan yang diatur dalam Kontrak Berlangganan.</p>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
-        <div style="font-weight:normal; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 3<br>HAK DAN KEWAJIBAN</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 3<br>HAK DAN KEWAJIBAN</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping hak yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi hak TELKOM :
             <br>1.1. Meminta seluruh dokumen persyaratan sebagaimana ditentukan oleh TELKOM, sesuai dengan bentuk badan usaha Pelanggan yang tercantum dalam Kontrak Berlangganan ini. Telkom berhak memutuskan untuk menerima atau tidak menerima permohonan Layanan dari PELANGGAN berdasarkan penilaiannya sendiri atas kesesuaian dokumen persyaratan tersebut.
@@ -803,14 +808,14 @@ function generateKFSHTML(d, isExportMode = false) {
             <br>1.6. Melakukan tindakan isolir dan/atau pemutusan Layanan secara sepihak apabila PELANGGAN terindikasi melakukan aktivitas yang berpotensi mengganggu kualitas Layanan secara nasional dan/atau melakukan tindakan kriminal/melanggar hukum termasuk dan tidak terbatas pada: botnet, penyebaran malware seperti virus, worm, trojan, spam, melakukan hacking, web defacing, menggunakan robot, spider atau automated device, yang dapat mematikan atau membebani sistem dan/atau jaringan telekomunikasi.
           </li>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping kewajiban yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi kewajiban TELKOM :
             <br>2.1. Menjaga agar Layanan berfungsi dengan baik sesuai dengan SLG yang disepakati oleh para pihak.
             <br>2.2. Melakukan perbaikan terhadap gangguan pada Layanan.
-            <br>2.3. Memberitahukan kepada PELANGGAN mengenai adanya kegiatan pemeliharaan atau tindakan lain yang dapat mengakibatkan terganggunya atau tidak berfungsinya Layanan sekurang-kurangnya 1 (satu) hari sebelum pelaksanaan kegiatan pemelihaaraan atau tindakan lain tersebut.
+            <br>2.3. Memberitahukan kepada PELANGGAN mengenai adanya kegiatan pemeliharaan atau tindakan lain yang dapat mengakibatkan terganggunya atau tidak berfungsinya Layanan sekurang-kurangnya 1 (satu) hari sebelum pelaksanaan kegiatan pemeliharaan atau tindakan lain tersebut.
           </li>
-            <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
-          
+          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping hak yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi hak PELANGGAN :
             <br>3.1. Mendapatkan dan memanfaatkan Layanan selama 24 jam sehari, 7 hari seminggu.
           </li>
@@ -819,17 +824,16 @@ function generateKFSHTML(d, isExportMode = false) {
 
       <!-- ==================== HALAMAN 5 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
+        <br><br><br>
         <ol start="3" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="list-style: none; margin-left: -14px;">
-            <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
-            <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
             <span style="font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
               3.2. Memperoleh Restitusi apabila Layanan tersebut mengalami gangguan. Syarat dan jumlah Restitusi diatur dalam Pasal 5 Lampiran II Kontrak Berlangganan ini.
             </span>
           </li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <ol start="4" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping kewajiban yang diatur dalam pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi kewajiban PELANGGAN :
@@ -845,11 +849,11 @@ function generateKFSHTML(d, isExportMode = false) {
           </li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 4<br>PEMBAYARAN DAN TATA CARA PEMBAYARAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 4<br>PEMBAYARAN DAN TATA CARA PEMBAYARAN</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pelanggan harus membayar Biaya Instalasi bersamaan dengan pembayaran Biaya Langganan Bulanan untuk bulan pertama. Biaya Langganan Bulanan bulan pertama dihitung secara prorata sesuai dengan jumlah hari dimana Pelanggan telah menggunakan Layanan pada bulan tersebut.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Seluruh pemenuhan kewajiban perpajakan yang timbul dari atau sehubungan dengan tagihan berdasarkan Kontrak Berlangganan ini akan menjadi tanggung jawab masing-masing pihak berdasarkan ketentuan peraturan perundang-undangan perpajakan yang berlaku di Indonesia.</li>
@@ -869,40 +873,40 @@ function generateKFSHTML(d, isExportMode = false) {
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal PELANGGAN memutuskan Layanan berdasarkan Kontrak Berlangganan ini secara sepihak dan/atau mengundurkan diri sebelum berakhirnya jangka waktu Kontrak, maka PELANGGAN wajib membayar denda 30% (tiga puluh perseratus) dari Biaya Langganan Bulanan dikalikan jumlah sisa jangka waktu Kontrak yang belum dijalani sampai dengan berakhirnya jangka waktu Kontrak tersebut.</li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 5<br>RESTITUSI</div>
-        
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 5<br>RESTITUSI</div>
+
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
             Apabila Layanan mengalami gangguan sehingga tidak sesuai dengan tingkat Availability yang disepakati, maka untuk lokasi yang mengalami gangguan, PELANGGAN berhak memperoleh restitusi, dengan perhitungan sebagai berikut :
-            
-            <div style="text-align:center; font-weight:normal; margin:6px 0 6px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+
+            <div style="text-align:center; font-weight:normal; margin:5px 0 5px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
               Restitusi = [(A-Av) / C] x B
             </div>
 
             <table style="width:100%; border-collapse:collapse; margin-left:14px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
               <tr>
-                <td style="width:20px; padding:1px 0; vertical-align:top;">A</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left;">jumlah jam gangguan dalam bulan gangguan</td>
+                <td style="width:20px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">A</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">jumlah jam gangguan dalam bulan gangguan</td>
               </tr>
               <tr>
-                <td style="padding:1px 0; vertical-align:top;">Av</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left;">[(100% - Tingkat Availability) x jumlah jam dalam bulan gangguan]</td>
+                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Av</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">[(100% - Tingkat Availability) x jumlah jam dalam bulan gangguan]</td>
               </tr>
               <tr>
-                <td style="padding:1px 0; vertical-align:top;">B</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left;">Biaya Langganan Bulanan</td>
+                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">B</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Biaya Langganan Bulanan</td>
               </tr>
               <tr>
-                <td style="padding:1px 0; vertical-align:top;">C</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left;">jumlah jam dalam bulan gangguan</td>
+                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">C</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">jumlah jam dalam bulan gangguan</td>
               </tr>
             </table>
           </li>
@@ -911,20 +915,19 @@ function generateKFSHTML(d, isExportMode = false) {
 
       <!-- ==================== HALAMAN 6 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
-        <div style="height:36px; line-height:36px; font-size:10.5pt;">&nbsp;</div>
-
+        <br><br><br>
         <ol start="2" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; margin-top:2px;">Permintaan restitusi dimaksud pada ayat ini, dapat diajukan oleh PELANGGAN, sebanyak-banyaknya adalah sebesar 0,05% dari Biaya Langganan Bulanan.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM akan memberitahukan jumlah restitusi secara tertulis kepada PELANGGAN bersamaan dengan penyampaian tagihan. Restitusi akan secara otomatis akan mengurangi jumlah total tagihan bulan tersebut.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Restitusi tidak akan diberikan apabila gangguan terjadi diluar ruas Layanan yang menjadi tanggung jawab TELKOM dan/atau akibat gangguan yang bukan merupakan kelalaian atau kesalahan TELKOM.</li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 6<br>LARANGAN BAGI PELANGGAN</div>
-        
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
-        
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 6<br>LARANGAN BAGI PELANGGAN</div>
+
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang melakukan pemindahan atau perubahan apapun terhadap Jaringan TELKOM serta melakukan Fraud sehubungan dengan penggunaan Layanan TELKOM.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang dengan sengaja dan tanpa hak atau melawan hukum menyalahgunakan Layanan TELKOM dengan cara melakukan akses melalui komputer dan/atau sistem elektronik apapun dengan cara dan dengan tujuan apapun tanpa izin TELKOM.</li>
@@ -938,21 +941,22 @@ function generateKFSHTML(d, isExportMode = false) {
           </li>
         </ol>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 7<br>SANKSI-SANKSI</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 7<br>SANKSI-SANKSI</div>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pelanggaran yang dilakukan PELANGGAN terhadap ketentuan dalam Kontrak Berlangganan dapat dikenakan sanksi berupa isolir Layanan, termasuk denda keterlambatan, ganti rugi Fraud, dan denda pengakhiran, downgrade, pemutusan/pencabutan Layanan dan/atau blacklist.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pengenaan sanksi berdasarkan ketentuan Kontrak Berlangganan tidak mengurangi kewajiban PELANGGAN untuk melunasi seluruh tagihan/tunggakan/denda kepada TELKOM.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dengan ini memahami, mengetahui dan menyatakan bahwa ketentuan dalam Kontrak Berlangganan merupakan pemberitahuan/informasi tentang kemungkinan dikenakannya sanksi tersebut, oleh karena itu tidak ada kewajiban bagi TELKOM untuk memberitahukan terlebih dahulu kepada PELANGGAN atas pengenaan sanksi dimaksud.</li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:0; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 8<br>PEMBATASAN TANGGUNG JAWAB TELKOM</div>
+        <div style="font-weight:bold; text-align:center; margin-top:0; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 8<br>PEMBATASAN TANGGUNG JAWAB TELKOM</div>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <p style="text-align:justify; margin:0 0 1px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM dibebaskan dari tanggung jawab atas pembayaran kompensasi atau kerugian yang ditanggung oleh PELANGGAN, baik kerugian langsung ataupun tidak langsung sebagai akibat dari berfungsinya atau tidak berfungsinya sambungan Layanan TELKOM, karena :</p>
         <ol type="a" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kerusakan atau gangguan Layanan TELKOM akibat kesalahan atau kelalaian PELANGGAN;</li>
@@ -962,22 +966,22 @@ function generateKFSHTML(d, isExportMode = false) {
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kerusakan akibat peristiwa/kejadian diluar batas kendali normal TELKOM (Keadaan Kahar).</li>
         </ol>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 9<br>KEADAAN KAHAR</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 9<br>KEADAAN KAHAR</div>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Keadaan kahar adalah keadaan-keadaan diluar kekuasaan salah satu atau para pihak yang mengakibatkan pihak dimaksud tidak dapat melaksanakan kewajibannya berdasarkan Kontrak Berlangganan ini. Keadaaan kahar meliputi gempa bumi, angin taufan, banjir besar, kebakaran besar, tanah longsor, wabah penyakit, dan pemogokan umum, huru-hara, perang, sabotase, pemberontakan, kerusakan jaringan akibat perbuatan pihak ketiga, putus aliran listrik umum/PLN diluar kemampuan Para Pihak untuk mengatasinya, kebijakan pemerintah dan hal-hal lain sejenis yang berada diluar kekuasaan atau kemampuan para pihak.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal terjadi keadaan kahar sebagaimana dimaksud ayat (1) Pasal ini, maka pihak yang mengalami keadaan kahar harus memberitahukan secara tertulis mengenai terjadinya keadaan kahar tersebut kepada Pihak lainnya paling lambat 14 (empat belas) hari kalender sejak saat terjadinya keadaan kahar tersebut.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Semua kerugian dan biaya salah satu pihak atau para pihak yang timbul akibat peristiwa keadaan kahar tidak menjadi tanggung-jawab pihak lainnya.</li>
         </ol>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 10<br>PEMUTUSAN KONTRAK</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 10<br>PEMUTUSAN KONTRAK</div>
 
-          <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila pemerintah Republik Indonesia mengundangkan peraturan dan/atau menetapkan kebijakan baru yang mengakibatkan Kontrak Berlangganan ini tidak mungkin dilaksanakan, para pihak dapat mengakhiri Kontrak Berlangganan ini tanpa adanya tuntutan apapun atau beban keuangan atau kewajiban apapun kepada pihak lainnya.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM berhak untuk mengakhiri Kontrak Berlangganan ini secara sepihak tanpa pemberitahuan apapun dengan ketentuan sebagai berikut:
@@ -991,30 +995,29 @@ function generateKFSHTML(d, isExportMode = false) {
 
       <!-- ==================== HALAMAN 7 ==================== -->
       <div class="kfs-page" style="${PAGE_BASE} font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
-        <div style="height:36px; line-height:36px; font-size:10.5pt;">&nbsp;</div>
-
-        <div style="font-weight:normal; text-align:center; margin-top:0; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+        <br><br><br>
+        <div style="font-weight:normal; text-align:left; margin-top:0; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
           <ol start="4" style="margin:0 0 10px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
             <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Para Pihak sepakat untuk menyampingkan berlakunya ketentuan Pasal 1266 Kitab Undang-Undang Hukum Perdata Indonesia terhadap Kontrak Berlangganan ini, sehingga pemutusan Layanan dan/atau pengakhiran Kontrak Berlangganan ini dapat dilakukan tanpa perlu terlebih dahulu menunggu keputusan pengadilan.</li>
           </ol>
         </div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 11<br>PENYELESAIAN PERSELISIHAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 11<br>PENYELESAIAN PERSELISIHAN</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila terjadi perbedaan pendapat atau perselisihan dalam pelaksanaan dan/atau penafsiran Kontrak Berlangganan ini, sejauh mungkin Para Pihak akan menyelesaikan melalui musyawarah.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila musyawarah tidak mencapai kesepakatan, maka Para Pihak sepakat untuk menyelesaikannya melalui Pengadilan Negeri Jakarta Barat.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Selama perselisihan masih dalam proses penyelesaian, maka TELKOM dan PELANGGAN wajib untuk tetap melaksanakan kewajibannya berdasarkan Kontrak Berlangganan ini.</li>
         </ol>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:normal; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 12<br>PENUTUP</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 12<br>PENUTUP</div>
 
-        <div style="height:12px; line-height:12px; font-size:9pt;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
         <ol style="margin:0 0 2px 14px; padding:0; z-index:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila terjadi penambahan, pengurangan atau perubahan Layanan, akan dibuat secara tertulis dalam Amandemen dan merupakan bagian yang tak terpisahkan serta mempunyai kekuatan hukum yang sama dengan Kontrak Berlangganan ini.</li>
           <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kontrak Berlangganan ini tunduk pada Hukum Negara Republik Indonesia.</li>
@@ -1023,11 +1026,11 @@ function generateKFSHTML(d, isExportMode = false) {
       </div>
 
       <!-- ==================== HALAMAN 8 ==================== -->
-      <div class="kfs-page" style="${PAGE_BASE} text-align:justify;">
-        ${renderKopHalaman('LAMPIRAN III<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d, false)}
+      <div class="kfs-page" style="${LAST_PAGE_BASE} text-align:justify;">
+        ${renderKopHalaman('LAMPIRAN III<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d)}
 
         <div style="${BLUE_SECTION_BAR_NORMAL} text-align:center;">Dokumen Pendukung</div>
-        <div style="height: 300px; max-height: 300px; padding: 4px; overflow: hidden;"></div>
+        <div style="height: 300px; max-height: 300px; padding: 4px; overflow: hidden; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"></div>
       </div>
     </div>
   `;

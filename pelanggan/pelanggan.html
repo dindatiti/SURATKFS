@@ -49,7 +49,9 @@
             <div class="text-truncate" style="font-size:10px; opacity:0.8;" id="userEmail"></div>
           </div>
         </div>
-        <a href="../login.html" class="text-white-50 text-decoration-none small"><i class="bi bi-box-arrow-right me-1"></i>Keluar</a>
+        <a href="#" class="text-white-50 text-decoration-none small" onclick="logoutKFS(event)">
+          <i class="bi bi-box-arrow-right me-1"></i>Keluar
+        </a>
       </div>
     </aside>
 
@@ -133,14 +135,23 @@
   </div>
 
   <script>
+    function logoutKFS(e) {
+      if (e) e.preventDefault();
+      localStorage.removeItem('kfs_user');
+      localStorage.removeItem('kfs_logged_in');
+      localStorage.removeItem('kfs_user_email');
+      window.location.replace('../index.html');
+    }
+
     const user = JSON.parse(localStorage.getItem('kfs_user'));
-    if (!user) {
-      window.location.href = '../login.html';
+    if (!user || !user.email) {
+      window.location.replace('../index.html');
     } else {
-      document.getElementById('userName').textContent = user.name;
-      document.getElementById('welcomeName').textContent = user.name;
+      const displayName = user.name || 'Pengguna';
+      document.getElementById('userName').textContent = displayName;
+      document.getElementById('welcomeName').textContent = displayName;
       document.getElementById('userEmail').textContent = user.email;
-      document.getElementById('userAvatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('userAvatar').textContent = displayName.charAt(0).toUpperCase();
     }
 
     const opsiTanggal = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
@@ -171,8 +182,8 @@
       const container = document.getElementById('tableContainer');
       const mapped = pelangganList.map((p, index) => ({ ...p, originalIndex: index }));
       const filtered = mapped.filter(p =>
-        p.perusahaan.toLowerCase().includes(keyword.toLowerCase()) ||
-        p.idPelanggan.toLowerCase().includes(keyword.toLowerCase())
+        (p.perusahaan || '').toLowerCase().includes(keyword.toLowerCase()) ||
+        (p.idPelanggan || '').toLowerCase().includes(keyword.toLowerCase())
       );
 
       document.getElementById('footerCount').textContent = `Menampilkan ${filtered.length} data terbaru`;
@@ -207,12 +218,12 @@
         <tr class="align-middle small">
           <td class="ps-4 bg-card-gray">
             <strong>${p.perusahaan}</strong><br>
-            <span class="text-muted" style="font-size:11px;">${p.wakilNama} - ${p.wakilJabatan}</span>
+            <span class="text-muted" style="font-size:11px;">${p.wakilNama || ''} - ${p.wakilJabatan || ''}</span>
           </td>
-          <td class="bg-card-gray">${p.idPelanggan}</td>
-          <td class="bg-card-gray">${p.wakilNama}</td>
-          <td class="bg-card-gray">${p.email}<br><span style="font-size:11px;">${p.telepon}</span></td>
-          <td class="bg-card-gray">${p.tanggal}</td>
+          <td class="bg-card-gray">${p.idPelanggan || ''}</td>
+          <td class="bg-card-gray">${p.wakilNama || ''}</td>
+          <td class="bg-card-gray">${p.email || ''}<br><span style="font-size:11px;">${p.telepon || ''}</span></td>
+          <td class="bg-card-gray">${p.tanggal || ''}</td>
           <td class="pe-4 bg-card-gray">
             <div class="d-flex align-items-center gap-2">
               <a href="../kfs/formkfs.html?pelangganIdx=${p.originalIndex}" class="fw-bold text-telkom text-decoration-none">Buat KFS ↗</a>

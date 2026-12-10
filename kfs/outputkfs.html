@@ -212,7 +212,6 @@
       document.getElementById('previewZoomContainer').style.transform = 'scale(1)';
     }
 
-    // FUNGSI CETAK PDF YANG DIPERBAIKI (Mengambil langsung elemen DOM yang sedang tampil)
     async function unduhPDFOtomatis() {
       if (!dataKFS || !dataKFS.pelanggan) {
         alert('Data Form KFS dan Form KFS 2 belum tersedia.');
@@ -224,21 +223,29 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyiapkan PDF...';
 
+      const elementTarget = document.getElementById('documentPreviewArea');
+      const zoomContainer = document.getElementById('previewZoomContainer');
+      if (!elementTarget || !zoomContainer) {
+        btn.disabled = false;
+        btn.innerHTML = teksAsli;
+        alert('Area pratinjau dokumen tidak ditemukan.');
+        return;
+      }
+
+      const kontenPratinjau = elementTarget.innerHTML;
+      const transformZoom = zoomContainer.style.transform;
+      const transisiZoom = zoomContainer.style.transition;
+
       try {
         const rawNama = (dataKFS.pelanggan.perusahaan || 'Pelanggan').trim();
         const safeNama = rawNama.replace(/[^a-zA-Z0-9\s_-]/g, '').replace(/\s+/g, '_');
         const namaFilePDF = `Amandemen_KFS_${safeNama}.pdf`;
 
-        // Ambil elemen yang sudah sukses tampil di layar
-        const elementTarget = document.getElementById('documentPreviewArea');
-        if (!elementTarget) {
-          throw new Error('Elemen dokumen tidak ditemukan di layar.');
-        }
-
-        // Kembalikan sementara skala zoom ke 1 agar hasil tangkapan kanvas pas
-        const zoomContainer = document.getElementById('previewZoomContainer');
-        const oldTransform = zoomContainer.style.transform;
+        // Render ulang tanpa jarak dan bayangan khusus pratinjau, dengan page break untuk PDF.
+        zoomContainer.style.transition = 'none';
         zoomContainer.style.transform = 'scale(1)';
+        elementTarget.innerHTML = generateKFSHTML(dataKFS, true);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
         const opsiPDF = {
           margin: 0,
@@ -256,20 +263,19 @@
             orientation: 'portrait'
           },
           pagebreak: {
-            mode: ['css', 'legacy'],
-            after: '.kfs-page-break'
+            mode: ['css']
           }
         };
 
         await html2pdf().set(opsiPDF).from(elementTarget).save();
-
-        // Kembalikan posisi zoom semula
-        zoomContainer.style.transform = oldTransform;
       } catch (err) {
         console.error('Gagal membuat PDF otomatis:', err);
         alert('Terjadi kendala saat membuat file PDF. Membuka dialog cetak browser sebagai alternatif.');
         cetakViaBrowser();
       } finally {
+        elementTarget.innerHTML = kontenPratinjau;
+        zoomContainer.style.transform = transformZoom;
+        zoomContainer.style.transition = transisiZoom;
         btn.disabled = false;
         btn.innerHTML = teksAsli;
       }
