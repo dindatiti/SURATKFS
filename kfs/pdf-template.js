@@ -228,6 +228,20 @@ function ambilDaftarLayanan(d) {
 function generateKFSHTML(d, isExportMode = false) {
   const pelanggan = d.pelanggan || {};
   const layananList = ambilDaftarLayanan(d);
+  const layananTerisi = layananList.filter(item =>
+    item && (
+      bersihNilai(item.namaLayanan) ||
+      bersihNilai(item.paket) ||
+      bersihNilai(item.alamatInstalasi) ||
+      bersihNilai(item.pic) ||
+      bersihNilai(item.lebarPita) ||
+      Number(item.biayaInstalasi || 0) > 0 ||
+      Number(item.biayaBulanan || 0) > 0 ||
+      bersihNilai(item.keterangan) ||
+      bersihNilai(item.lokasi)
+    )
+  );
+  const isBanyakLayanan = layananList.length > 2;
   const totalInstalasi = layananList.reduce((acc, item) => acc + Number(item.biayaInstalasi || 0), 0);
   const totalBulanan = layananList.reduce((acc, item) => acc + Number(item.biayaBulanan || 0), 0);
 
@@ -252,29 +266,52 @@ function generateKFSHTML(d, isExportMode = false) {
     </tr>
   `).join('');
 
-  const barisLayananLampiran = Array.from(
-    { length: Math.max(layananList.length, 5) },
-    (_, i) => {
-      const item = layananList[i];
-      if (!item) {
-        return `<tr>${Array.from({ length: 9 }, () => '<td style="border:1px solid #000000; height:6mm; padding:2px; font-family:Arial, Helvetica, sans-serif; font-size:9pt;"></td>').join('')}</tr>`;
-      }
+  const barisLayananLampiran = layananTerisi.map((item, i) => `
+    <tr>
+      <td style="border:1px solid #000000; padding:4px 3px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${i + 1}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.namaLayanan)}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.paket)}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.alamatInstalasi)}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.pic) || nilaiPicTunggal}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.lebarPita)}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaInstalasi)}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaBulanan)}</td>
+      <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.keterangan)}</td>
+    </tr>
+  `).join('');
 
-      return `
+  const tabelLampiranHTML = layananTerisi.length > 0 ? `
+    <div style="font-weight:bold; text-align:center; padding:2px 5px; margin-top:3px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif;">RINCIAN LAYANAN</div>
+    <br>
+    <table style="width:100%; border-collapse:collapse; margin:0 0 4px 0; table-layout:fixed; word-wrap:break-word; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+      <thead>
         <tr>
-          <td style="border:1px solid #000000; padding:4px 3px; text-align:center; vertical-align:middle; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${i + 1}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.namaLayanan)}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.paket)}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.alamatInstalasi)}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.pic) || nilaiPicTunggal}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.lebarPita)}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaInstalasi)}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${formatRupiah(item.biayaBulanan)}</td>
-          <td style="border:1px solid #000000; padding:4px; text-align:center; vertical-align:middle; overflow-wrap:anywhere; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">${bersihNilai(item.keterangan)}</td>
+          <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 3px; text-align:center; vertical-align:middle; width:26px; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">NO</th>
+          <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:12%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LAYANAN</th>
+          <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:11%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PAKET</th>
+          <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:28%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LOKASI</th>
+          <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:9%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LEBAR PITA<br>(Kbps)</th>
+          <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:22%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BIAYA</th>
+          <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:13%; white-space:nowrap; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">KETERANGAN</th>
         </tr>
-      `;
-    }
-  ).join('');
+        <tr>
+          <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">ALAMAT INSTALASI</th>
+          <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PIC</th>
+          <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">INSTALASI</th>
+          <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BULANAN</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${barisLayananLampiran}
+        <tr>
+          <td colspan="6" style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">JUMLAH</td>
+          <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalInstalasi)}</td>
+          <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalBulanan)}</td>
+          <td style="border:1px solid #000000; padding:5px 4px; vertical-align:middle; font-size:9pt; font-family:Arial, Helvetica, sans-serif;"></td>
+        </tr>
+      </tbody>
+    </table>
+  ` : '';
 
   const tglMulai = formatTanggalIndo(d.berlakuDari) || '';
   const tglSelesai = formatTanggalIndo(d.berlakuSampai) || '';
@@ -296,12 +333,16 @@ function generateKFSHTML(d, isExportMode = false) {
   const CHK_BOX = 'display:inline-block; border:1px solid #000000; width:12px; height:11px; text-align:center; line-height:10px; font-size:9pt; font-weight:normal; background:#ffffff; font-family:Arial, Helvetica, sans-serif;';
 
   const PAGE_BASE = isExportMode
-    ? 'background:#ffffff; width:210mm; height:295mm; max-height:295mm; padding:5mm 6mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify; page-break-after:always; break-after:page; page-break-inside:avoid;'
-    : 'background:#ffffff; width:210mm; height:295mm; max-height:295mm; padding:5mm 6mm; margin:0 auto 12mm auto; box-shadow:0 4px 16px rgba(0,0,0,0.22); font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify;';
+    ? 'background:#ffffff; width:210mm; min-height:295mm; height:auto; padding:5mm 6mm 5mm 22mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:visible; text-align:justify; page-break-after:always; break-after:page;'
+    : 'background:#ffffff; width:210mm; min-height:295mm; height:auto; padding:5mm 6mm 5mm 22mm; margin:0 auto 12mm auto; box-shadow:0 4px 16px rgba(0,0,0,0.22); font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:visible; text-align:justify;';
 
   const LAST_PAGE_BASE = isExportMode
-    ? 'background:#ffffff; width:210mm; height:295mm; max-height:295mm; padding:5mm 6mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:hidden; text-align:justify; page-break-inside:avoid;'
+    ? 'background:#ffffff; width:210mm; min-height:295mm; height:auto; padding:5mm 6mm 5mm 22mm; margin:0; font-family:Arial, Helvetica, sans-serif; color:#000000; font-size:9pt; line-height:1.15; box-sizing:border-box; overflow:visible; text-align:justify;'
     : PAGE_BASE;
+
+  const styleBab5 = isBanyakLayanan
+    ? 'page-break-before:always; break-before:page;'
+    : '';
 
   return `
     <style>
@@ -329,11 +370,10 @@ function generateKFSHTML(d, isExportMode = false) {
           margin: 0 !important;
           box-shadow: none !important;
           width: 210mm !important;
-          height: 295mm !important;
-          max-height: 295mm !important;
-          overflow: hidden !important;
-          page-break-inside: avoid !important;
-          break-inside: avoid !important;
+          min-height: 295mm !important;
+          height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
           font-family: Arial, Helvetica, sans-serif !important;
         }
       }
@@ -524,9 +564,11 @@ function generateKFSHTML(d, isExportMode = false) {
 
         <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">5. &nbsp;TATA CARA PEMBAYARAN</div>
-        <div style="padding: 1px 5px; font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
-          TELKOM akan mengirim Official Receipt selambat-lambatnya pada tanggal 10 (sepuluh) setiap bulannya ke alamat kontak person PELANGGAN yang dicantumkan dalam Kontrak Berlangganan ini.
+        <div style="${styleBab5}">
+          <div style="${BLUE_SECTION_BAR_NORMAL} text-align:justify;">5. &nbsp;TATA CARA PEMBAYARAN</div>
+          <div style="padding: 1px 5px; font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
+            TELKOM akan mengirim Official Receipt selambat-lambatnya pada tanggal 10 (sepuluh) setiap bulannya ke alamat kontak person PELANGGAN yang dicantumkan dalam Kontrak Berlangganan ini.
+          </div>
         </div>
       </div>
 
@@ -719,87 +761,58 @@ function generateKFSHTML(d, isExportMode = false) {
       <div class="kfs-page" style="${PAGE_BASE} text-align:justify;">
         ${renderKopHalaman('LAMPIRAN I<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d)}
 
-        <div style="font-weight:bold; text-align:center; padding:2px 5px; margin-top:3px; margin-bottom:1px; font-size:9pt; color:#000000; font-family:Arial, Helvetica, sans-serif;">RINCIAN LAYANAN</div>
-        <br>
-        <table style="width:100%; border-collapse:collapse; margin:0 0 4px 0; table-layout:fixed; word-wrap:break-word; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
-          <thead>
-            <tr>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 3px; text-align:center; vertical-align:middle; width:26px; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">NO</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:12%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LAYANAN</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:11%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PAKET</th>
-              <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:28%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LOKASI</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:9%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">LEBAR PITA<br>(Kbps)</th>
-              <th colspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:22%; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BIAYA</th>
-              <th rowspan="2" style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; width:13%; white-space:nowrap; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">KETERANGAN</th>
-            </tr>
-            <tr>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">ALAMAT INSTALASI</th>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PIC</th>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">INSTALASI</th>
-              <th style="border:1px solid #000000; background:#ffffff; padding:4px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">BULANAN</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${barisLayananLampiran}
-            <tr>
-              <td colspan="6" style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">JUMLAH</td>
-              <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalInstalasi)}</td>
-              <td style="border:1px solid #000000; padding:5px 4px; text-align:center; vertical-align:middle; font-weight:bold; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">${formatRupiah(totalBulanan)}</td>
-              <td style="border:1px solid #000000; padding:5px 4px; vertical-align:middle; font-size:9pt; font-family:Arial, Helvetica, sans-serif;"></td>
-            </tr>
-          </tbody>
-        </table>
+        ${tabelLampiranHTML}
 
-        <div style="padding: 2px; font-size:9pt; line-height:1.25; font-family:Arial, Helvetica, sans-serif; text-align:justify;">
+        <div style="padding: 2px; font-size:8pt; line-height:1.25; font-family:Arial, Helvetica, sans-serif; text-align:justify;">
           <br>
-          <span style="font-weight:normal; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Keterangan:</span><br>
-          Untuk jenis layanan yang membutuhkan alat atau perangkat disisi PELANGGAN, maka alat atau perangkat tersebut akan tetap merupakan milik TELKOM dan tidak menjadi milik PELANGGAN. Setelah berakhirnya jangka waktu Kontrak, TELKOM akan membongkar <em>(dismantle)</em> alat atau perangkat tersebut. Pelanggan dengan ini menjamin untuk bekerjasama dan memberikan bantuan yang diperlukan secara wajar untuk pembongkaran <em>(dismantling)</em> alat atau perangkat tersebut.
+          <span style="font-weight:normal; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Keterangan:</span><br>
+          <span style="font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Untuk jenis layanan yang membutuhkan alat atau perangkat disisi PELANGGAN, maka alat atau perangkat tersebut akan tetap merupakan milik TELKOM dan tidak menjadi milik PELANGGAN. Setelah berakhirnya jangka waktu Kontrak, TELKOM akan membongkar <em>(dismantle)</em> alat atau perangkat tersebut. Pelanggan dengan ini menjamin untuk bekerjasama dan memberikan bantuan yang diperlukan secara wajar untuk pembongkaran <em>(dismantling)</em> alat atau perangkat tersebut.</span>
           <br><br>
           ${renderBlokTandaTanganPolos(namaTelkom, jabatanTelkom, namaPelanggan, jabatanPelanggan, '16px')}
         </div>
       </div>
 
       <!-- ==================== HALAMAN 4 ==================== -->
-      <div class="kfs-page" style="${PAGE_BASE} font-family:Arial, Helvetica, sans-serif; font-size:9pt; line-height:1.18; text-align:justify;">
+      <div class="kfs-page" style="${PAGE_BASE} font-family:Arial, Helvetica, sans-serif; font-size:8pt; line-height:1.18; text-align:justify;">
         ${renderKopHalaman('LAMPIRAN II<br>AMANDEMEN<br>KONTRAK<br>BERLANGGANAN', d)}
 
-        <div style="background-color:transparent !important; font-weight:normal; text-align:center; margin-bottom:2px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">SYARAT-SYARAT DAN KETENTUAN-KETENTUAN BERLANGGANAN</div>
+        <div style="background-color:transparent !important; font-weight:bold; text-align:center; margin-bottom:2px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">SYARAT-SYARAT DAN KETENTUAN-KETENTUAN BERLANGGANAN</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 1<br>PENGERTIAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 1<br>PENGERTIAN</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Layanan adalah layanan telekomunikasi dari TELKOM yang menyediakan jaringan komunikasi data secara khusus (private) dan internet untuk PELANGGAN sebagaimana disepakati dan tercantum dalam Kontrak Berlangganan dan/atau Lampiran I (Rincian Layanan) Kontrak Berlangganan dan/atau setiap amandemen, perubahan dan/atau tambahannya yang dibuat dari waktu ke waktu.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Tingkat Availability adalah tingkat ketersediaan jaringan telekomunikasi yang menjamin Layanan berdasarkan Kontrak Berlangganan ini sesuai dengan kualitas teknis yang distandarkan.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Biaya Instalasi adalah sejumlah biaya yang harus dibayar satu kali oleh PELANGGAN kepada TELKOM pada saat terintegrasikannya Layanan berdasarkan Kontrak Berlangganan ini.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Biaya Langganan Bulanan adalah sejumlah biaya yang harus dibayar setiap bulannya oleh PELANGGAN kepada TELKOM untuk penggunaan Layanan berdasarkan Kontrak Berlangganan ini.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pengisoliran adalah pemutusan sementara Layanan sehingga Layanan tersebut tidak dapat berfungsi sebagaimana mestinya.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Berita Acara Siap Operasi adalah suatu dokumen yang ditandatangani oleh perwakilan yang berwenang dari TELKOM dan PELANGGAN yang merupakan bagian dan satu kesatuan yang tidak terpisahkan dengan Kontrak Berlangganan yang digunakan sebagai bukti dimulainya penggunaan Layanan oleh Pelanggan.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Fraud adalah tindakan kecurangan, penipuan dan/atau penggelapan dalam penggunaan Layanan TELKOM, atas kesalahan/kesengajaan/kelalaian yang dilakukan oleh PELANGGAN, dengan tujuan apapun termasuk namun tidak terbatas pada menghindari biaya jasa atau pelacakan rekaman percakapan. Adapun contoh Fraud termasuk namun tidak terbatas pada :
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Layanan adalah layanan telekomunikasi dari TELKOM yang menyediakan jaringan komunikasi data secara khusus (private) dan internet untuk PELANGGAN sebagaimana disepakati dan tercantum dalam Kontrak Berlangganan dan/atau Lampiran I (Rincian Layanan) Kontrak Berlangganan dan/atau setiap amandemen, perubahan dan/atau tambahannya yang dibuat dari waktu ke waktu.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Tingkat Availability adalah tingkat ketersediaan jaringan telekomunikasi yang menjamin Layanan berdasarkan Kontrak Berlangganan ini sesuai dengan kualitas teknis yang distandarkan.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Biaya Instalasi adalah sejumlah biaya yang harus dibayar satu kali oleh PELANGGAN kepada TELKOM pada saat terintegrasikannya Layanan berdasarkan Kontrak Berlangganan ini.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Biaya Langganan Bulanan adalah sejumlah biaya yang harus dibayar setiap bulannya oleh PELANGGAN kepada TELKOM untuk penggunaan Layanan berdasarkan Kontrak Berlangganan ini.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pengisoliran adalah pemutusan sementara Layanan sehingga Layanan tersebut tidak dapat berfungsi sebagaimana mestinya.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Berita Acara Siap Operasi adalah suatu dokumen yang ditandatangani oleh perwakilan yang berwenang dari TELKOM dan PELANGGAN yang merupakan bagian dan satu kesatuan yang tidak terpisahkan dengan Kontrak Berlangganan yang digunakan sebagai bukti dimulainya penggunaan Layanan oleh Pelanggan.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Fraud adalah tindakan kecurangan, penipuan dan/atau penggelapan dalam penggunaan Layanan TELKOM, atas kesalahan/kesengajaan/kelalaian yang dilakukan oleh PELANGGAN, dengan tujuan apapun termasuk namun tidak terbatas pada menghindari biaya jasa atau pelacakan rekaman percakapan. Adapun contoh Fraud termasuk namun tidak terbatas pada :
             <br>a. Subscription Fraud, yaitu PELANGGAN secara sengaja menghindari kewajiban membayar tagihan;
             <br>b. PBX Hacking Fraud, yaitu penggunaan PBX tanpa sepengetahuan pemiliknya untuk melakukan panggilan keluar baik lokal, SLJJ, maupun SLI;
             <br>c. Bypass Fraud, yaitu PELANGGAN melakukan routing atas suatu panggilan tanpa melewati titik-titik interkoneksi yang resmi;
             <br>d. Penjualan Kembali Ilegal, yaitu penjualan kembali Layanan TELKOM tanpa persetujuan tertulis dari TELKOM, dengan cara apapun, termasuk namun tidak terbatas pada tunnelling.
           </li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kontrak Berlangganan adalah Kontrak Berlangganan berikut Lampiran I (Rincian Layanan) dan Lampiran II (Syarat-Syarat dan Ketentuan-Ketentuan Berlangganan) termasuk seluruh amandemen, perubahan dan tambahan beserta seluruh dokumen yang dibuat berdasarkan Kontrak Berlangganan ini dari waktu ke waktu.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Kontrak Berlangganan adalah Kontrak Berlangganan berikut Lampiran I (Rincian Layanan) dan Lampiran II (Syarat-Syarat dan Ketentuan-Ketentuan Berlangganan) termasuk seluruh amandemen, perubahan dan tambahan beserta seluruh dokumen yang dibuat berdasarkan Kontrak Berlangganan ini dari waktu ke waktu.</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 2<br>RUANG LINGKUP</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 2<br>RUANG LINGKUP</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <p style="text-align:justify; margin:0 0 2px 0; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">TELKOM akan menyediakan Layanan kepada PELANGGAN dan PELANGGAN akan menerima serta menggunakan Layanan dari TELKOM berdasarkan syarat-syarat dan ketentuan-ketentuan yang diatur dalam Kontrak Berlangganan.</p>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <p style="text-align:justify; margin:0 0 2px 0; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">TELKOM akan menyediakan Layanan kepada PELANGGAN dan PELANGGAN akan menerima serta menggunakan Layanan dari TELKOM berdasarkan syarat-syarat dan ketentuan-ketentuan yang diatur dalam Kontrak Berlangganan.</p>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 3<br>HAK DAN KEWAJIBAN</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="font-weight:bold; text-align:center; margin-top:1px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 3<br>HAK DAN KEWAJIBAN</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping hak yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi hak TELKOM :
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Disamping hak yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi hak TELKOM :
             <br>1.1. Meminta seluruh dokumen persyaratan sebagaimana ditentukan oleh TELKOM, sesuai dengan bentuk badan usaha Pelanggan yang tercantum dalam Kontrak Berlangganan ini. Telkom berhak memutuskan untuk menerima atau tidak menerima permohonan Layanan dari PELANGGAN berdasarkan penilaiannya sendiri atas kesesuaian dokumen persyaratan tersebut.
             <br>1.2. Melakukan pemeriksaan penggunaan Layanan.
             <br>1.3. Membuat dan mengirimkan [tagihan] Biaya Instalasi, Biaya Langgangan Bulanan dan Biaya Lainnya kepada PELANGGAN.
@@ -808,35 +821,35 @@ function generateKFSHTML(d, isExportMode = false) {
             <br>1.6. Melakukan tindakan isolir dan/atau pemutusan Layanan secara sepihak apabila PELANGGAN terindikasi melakukan aktivitas yang berpotensi mengganggu kualitas Layanan secara nasional dan/atau melakukan tindakan kriminal/melanggar hukum termasuk dan tidak terbatas pada: botnet, penyebaran malware seperti virus, worm, trojan, spam, melakukan hacking, web defacing, menggunakan robot, spider atau automated device, yang dapat mematikan atau membebani sistem dan/atau jaringan telekomunikasi.
           </li>
 
-          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping kewajiban yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi kewajiban TELKOM :
+          <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Disamping kewajiban yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi kewajiban TELKOM :
             <br>2.1. Menjaga agar Layanan berfungsi dengan baik sesuai dengan SLG yang disepakati oleh para pihak.
             <br>2.2. Melakukan perbaikan terhadap gangguan pada Layanan.
             <br>2.3. Memberitahukan kepada PELANGGAN mengenai adanya kegiatan pemeliharaan atau tindakan lain yang dapat mengakibatkan terganggunya atau tidak berfungsinya Layanan sekurang-kurangnya 1 (satu) hari sebelum pelaksanaan kegiatan pemeliharaan atau tindakan lain tersebut.
           </li>
-          <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+          <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping hak yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi hak PELANGGAN :
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Disamping hak yang diatur dalam pasal-pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi hak PELANGGAN :
             <br>3.1. Mendapatkan dan memanfaatkan Layanan selama 24 jam sehari, 7 hari seminggu.
           </li>
         </ol>
       </div>
 
       <!-- ==================== HALAMAN 5 ==================== -->
-      <div class="kfs-page" style="${PAGE_BASE} font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
+      <div class="kfs-page" style="${PAGE_BASE} font-size:8pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
         <br><br><br>
-        <ol start="3" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
+        <ol start="3" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
           <li style="list-style: none; margin-left: -14px;">
-            <span style="font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+            <span style="font-size:8pt; font-family:Arial, Helvetica, sans-serif;">
               3.2. Memperoleh Restitusi apabila Layanan tersebut mengalami gangguan. Syarat dan jumlah Restitusi diatur dalam Pasal 5 Lampiran II Kontrak Berlangganan ini.
             </span>
           </li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <ol start="4" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Disamping kewajiban yang diatur dalam pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi kewajiban PELANGGAN :
+        <ol start="4" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Disamping kewajiban yang diatur dalam pasal lain Kontrak Berlangganan ini, hal-hal berikut menjadi kewajiban PELANGGAN :
             <br>4.1. Membayar tagihan secara penuh dan tepat waktu sebelum atau pada tanggal Tanggal Jatuh Tempo sebagaimana ditentukan dalam Kontrak Berlangganan ini.
             <br>4.2. Menyediakan, memasang, memelihara, dan memperbaiki Instalasi Kabel Gedung (IKG) dan Customer Premises Equipment (CPE) yang sesuai dengan spesifikasi teknis yang ditentukan oleh TELKOM untuk memastikan agar Layanan dapat berfungsi dengan baik.
             <br>4.3. Menjamin bahwa PELANGGAN akan menggunakan Layanan ini hanya untuk komunikasi data, tidak digunakan untuk terminasi traffik illegal, tidak akan disewakan/diretailkan, tidak dijual atau dipindahtangankan dengan cara apapun baik sebagian atau seluruhnya kepada pihak ketiga tanpa persetujuan tertulis dari TELKOM.
@@ -849,64 +862,64 @@ function generateKFSHTML(d, isExportMode = false) {
           </li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 4<br>PEMBAYARAN DAN TATA CARA PEMBAYARAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 4<br>PEMBAYARAN DAN TATA CARA PEMBAYARAN</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pelanggan harus membayar Biaya Instalasi bersamaan dengan pembayaran Biaya Langganan Bulanan untuk bulan pertama. Biaya Langganan Bulanan bulan pertama dihitung secara prorata sesuai dengan jumlah hari dimana Pelanggan telah menggunakan Layanan pada bulan tersebut.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Seluruh pemenuhan kewajiban perpajakan yang timbul dari atau sehubungan dengan tagihan berdasarkan Kontrak Berlangganan ini akan menjadi tanggung jawab masing-masing pihak berdasarkan ketentuan peraturan perundang-undangan perpajakan yang berlaku di Indonesia.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal PELANGGAN melakukan pemotongan PPh Pasal 23, maka PELANGGAN wajib menyerahkan bukti pemotongan PPh Pasal 23 tersebut kepada TELKOM, paling lambat akhir bulan N+1 setelah pembayaran.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Besaran nilai PPN mengikuti ketentuan yang berlaku di Indonesia dan menjadi kewajiban bagi PELANGGAN.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Tanggal Jatuh Tempo pembayaran tagihan biaya-biaya atas Layanan yang ditagihkan secara bulanan adalah pada tanggal 20 setiap bulannya atau tanggal yang tercantum di dalam tagihan (invoice) setiap bulannya.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Tanggal Jatuh Tempo pembayaran tagihan biaya-biaya atas Layanan yang ditagihkan dengan periode penagihan non-bulanan (misalnya, dua bulanan, triwulanan, dan periode lainnya) ditetapkan setiap tanggal 20 pada bulan jatuh tempo.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Perhitungan jumlah denda keterlambatan dan pengenaan sanksi pemutusan Layanan ditentukan berdasarkan batas akhir pembayaran yang ditetapkan dalam Kontrak atau Amandemen.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila PELANGGAN terlambat membayar tagihan, PELANGGAN akan dikenakan denda keterlambatan yang dihitung sejak Tanggal Jatuh Tempo (due date) pembayaran sampai dengan dilakukannya pembayaran tagihan oleh PELANGGAN, dengan ketentuan sebagai berikut:
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pelanggan harus membayar Biaya Instalasi bersamaan dengan pembayaran Biaya Langganan Bulanan untuk bulan pertama. Biaya Langganan Bulanan bulan pertama dihitung secara prorata sesuai dengan jumlah hari dimana Pelanggan telah menggunakan Layanan pada bulan tersebut.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Seluruh pemenuhan kewajiban perpajakan yang timbul dari atau sehubungan dengan tagihan berdasarkan Kontrak Berlangganan ini akan menjadi tanggung jawab masing-masing pihak berdasarkan ketentuan peraturan perundang-undangan perpajakan yang berlaku di Indonesia.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal PELANGGAN melakukan pemotongan PPh Pasal 23, maka PELANGGAN wajib menyerahkan bukti pemotongan PPh Pasal 23 tersebut kepada TELKOM, paling lambat akhir bulan N+1 setelah pembayaran.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Besaran nilai PPN mengikuti ketentuan yang berlaku di Indonesia dan menjadi kewajiban bagi PELANGGAN.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Tanggal Jatuh Tempo pembayaran tagihan biaya-biaya atas Layanan yang ditagihkan secara bulanan adalah pada tanggal 20 setiap bulannya atau tanggal yang tercantum di dalam tagihan (invoice) setiap bulannya.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Tanggal Jatuh Tempo pembayaran tagihan biaya-biaya atas Layanan yang ditagihkan dengan periode penagihan non-bulanan (misalnya, dua bulanan, triwulanan, dan periode lainnya) ditetapkan setiap tanggal 20 pada bulan jatuh tempo.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Perhitungan jumlah denda keterlambatan dan pengenaan sanksi pemutusan Layanan ditentukan berdasarkan batas akhir pembayaran yang ditetapkan dalam Kontrak atau Amandemen.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Apabila PELANGGAN terlambat membayar tagihan, PELANGGAN akan dikenakan denda keterlambatan yang dihitung sejak Tanggal Jatuh Tempo (due date) pembayaran sampai dengan dilakukannya pembayaran tagihan oleh PELANGGAN, dengan ketentuan sebagai berikut:
             <br>a. Denda dihitung per hari kalender sejak tanggal Jatuh Tempo pembayaran dan jumlahnya ditentukan dalam Kontrak atau Amandemen dan besar denda yang dikenakan adalah 1‰ (satu perseribu) dari nilai Kontrak;
             <br>b. Apabila melewati tanggal 20 pada bulan Jatuh Tempo PELANGGAN belum melakukan pembayaran, maka paling lambat tanggal 7 (tujuh) bulan berikutnya akan dilakukan pemutusan atau isolir terhadap Layanan.
             <br>c. Apabila PELANGGAN tetap tidak melakukan kewajiban pembayaran atas Layanan yang telah digunakan, TELKOM berhak melakukan pemutusan dan/atau isolir terhadap semua layanan TELKOM Group.
             <br>d. TELKOM atas keputusannya sendiri dapat melakukan penyambungan kembali Layanan setelah Pelanggan menyelesaikan seluruh kewajiban pembayarannya berdasarkan Kontrak Berlangganan ini terhadap TELKOM.
             <br>e. Apabila PELANGGAN tetap tidak beritikad baik untuk menyelesaikan seluruh kewajibannya, termasuk kewajiban pembayaran, berdasarkan Kontrak atau Amandemen, TELKOM akan menolak permohonan PELANGGAN untuk mendapatkan layanan apapun yang diberikan oleh TELKOM Group.
           </li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM dapat menyerahkan proses penagihan pembayaran atas Layanan yang telah digunakan PELANGGAN kepada Pihak lain, apabila PELANGGAN tidak beritikad baik untuk menyelesaikan kewajiban pembayaran atas Layanan.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal PELANGGAN memutuskan Layanan berdasarkan Kontrak Berlangganan ini secara sepihak dan/atau mengundurkan diri sebelum berakhirnya jangka waktu Kontrak, maka PELANGGAN wajib membayar denda 30% (tiga puluh perseratus) dari Biaya Langganan Bulanan dikalikan jumlah sisa jangka waktu Kontrak yang belum dijalani sampai dengan berakhirnya jangka waktu Kontrak tersebut.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">TELKOM dapat menyerahkan proses penagihan pembayaran atas Layanan yang telah digunakan PELANGGAN kepada Pihak lain, apabila PELANGGAN tidak beritikad baik untuk menyelesaikan kewajiban pembayaran atas Layanan.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal PELANGGAN memutuskan Layanan berdasarkan Kontrak Berlangganan ini secara sepihak dan/atau mengundurkan diri sebelum berakhirnya jangka waktu Kontrak, maka PELANGGAN wajib membayar denda 30% (tiga puluh perseratus) dari Biaya Langganan Bulanan dikalikan jumlah sisa jangka waktu Kontrak yang belum dijalani sampai dengan berakhirnya jangka waktu Kontrak tersebut.</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 5<br>RESTITUSI</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 5<br>RESTITUSI</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">
             Apabila Layanan mengalami gangguan sehingga tidak sesuai dengan tingkat Availability yang disepakati, maka untuk lokasi yang mengalami gangguan, PELANGGAN berhak memperoleh restitusi, dengan perhitungan sebagai berikut :
 
-            <div style="text-align:center; font-weight:normal; margin:5px 0 5px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+            <div style="text-align:center; font-weight:normal; margin:5px 0 5px 0; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">
               Restitusi = [(A-Av) / C] x B
             </div>
 
-            <table style="width:100%; border-collapse:collapse; margin-left:14px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
+            <table style="width:100%; border-collapse:collapse; margin-left:14px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">
               <tr>
-                <td style="width:20px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">A</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">jumlah jam gangguan dalam bulan gangguan</td>
+                <td style="width:20px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">A</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">jumlah jam gangguan dalam bulan gangguan</td>
               </tr>
               <tr>
-                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Av</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">[(100% - Tingkat Availability) x jumlah jam dalam bulan gangguan]</td>
+                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">Av</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">[(100% - Tingkat Availability) x jumlah jam dalam bulan gangguan]</td>
               </tr>
               <tr>
-                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">B</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">Biaya Langganan Bulanan</td>
+                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">B</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">Biaya Langganan Bulanan</td>
               </tr>
               <tr>
-                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">C</td>
-                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">=</td>
-                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">jumlah jam dalam bulan gangguan</td>
+                <td style="padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">C</td>
+                <td style="width:10px; padding:1px 0; vertical-align:top; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">=</td>
+                <td style="padding:1px 0; vertical-align:top; text-align:left; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">jumlah jam dalam bulan gangguan</td>
               </tr>
             </table>
           </li>
@@ -914,24 +927,24 @@ function generateKFSHTML(d, isExportMode = false) {
       </div>
 
       <!-- ==================== HALAMAN 6 ==================== -->
-      <div class="kfs-page" style="${PAGE_BASE} font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
+      <div class="kfs-page" style="${PAGE_BASE} font-size:8pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
         <br><br><br>
-        <ol start="2" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif; margin-top:2px;">Permintaan restitusi dimaksud pada ayat ini, dapat diajukan oleh PELANGGAN, sebanyak-banyaknya adalah sebesar 0,05% dari Biaya Langganan Bulanan.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM akan memberitahukan jumlah restitusi secara tertulis kepada PELANGGAN bersamaan dengan penyampaian tagihan. Restitusi akan secara otomatis akan mengurangi jumlah total tagihan bulan tersebut.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Restitusi tidak akan diberikan apabila gangguan terjadi diluar ruas Layanan yang menjadi tanggung jawab TELKOM dan/atau akibat gangguan yang bukan merupakan kelalaian atau kesalahan TELKOM.</li>
+        <ol start="2" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif; margin-top:2px;">Permintaan restitusi dimaksud pada ayat ini, dapat diajukan oleh PELANGGAN, sebanyak-banyaknya adalah sebesar 0,05% dari Biaya Langganan Bulanan.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">TELKOM akan memberitahukan jumlah restitusi secara tertulis kepada PELANGGAN bersamaan dengan penyampaian tagihan. Restitusi akan secara otomatis akan mengurangi jumlah total tagihan bulan tersebut.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Restitusi tidak akan diberikan apabila gangguan terjadi diluar ruas Layanan yang menjadi tanggung jawab TELKOM dan/atau akibat gangguan yang bukan merupakan kelalaian atau kesalahan TELKOM.</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 6<br>LARANGAN BAGI PELANGGAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 6<br>LARANGAN BAGI PELANGGAN</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang melakukan pemindahan atau perubahan apapun terhadap Jaringan TELKOM serta melakukan Fraud sehubungan dengan penggunaan Layanan TELKOM.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang dengan sengaja dan tanpa hak atau melawan hukum menyalahgunakan Layanan TELKOM dengan cara melakukan akses melalui komputer dan/atau sistem elektronik apapun dengan cara dan dengan tujuan apapun tanpa izin TELKOM.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang menggunakan Layanan TELKOM untuk melakukan tindakan yang dapat merugikan pihak manapun, termasuk namun tidak terbatas pada :
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang melakukan pemindahan atau perubahan apapun terhadap Jaringan TELKOM serta melakukan Fraud sehubungan dengan penggunaan Layanan TELKOM.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang dengan sengaja dan tanpa hak atau melawan hukum menyalahgunakan Layanan TELKOM dengan cara melakukan akses melalui komputer dan/atau sistem elektronik apapun dengan cara dan dengan tujuan apapun tanpa izin TELKOM.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dilarang menggunakan Layanan TELKOM untuk melakukan tindakan yang dapat merugikan pihak manapun, termasuk namun tidak terbatas pada :
             <br>a. Mengganggu atau merusak suatu Jaringan TELKOM atau sistem komputer pihak manapun;
             <br>b. Menggunakan Perangkat yang tidak secure terhadap terjadinya Fraud;
             <br>c. Pengiriman e-mail secara terus menerus dengan tidak bertanggung jawab (spamming);
@@ -941,87 +954,87 @@ function generateKFSHTML(d, isExportMode = false) {
           </li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 7<br>SANKSI-SANKSI</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 7<br>SANKSI-SANKSI</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pelanggaran yang dilakukan PELANGGAN terhadap ketentuan dalam Kontrak Berlangganan dapat dikenakan sanksi berupa isolir Layanan, termasuk denda keterlambatan, ganti rugi Fraud, dan denda pengakhiran, downgrade, pemutusan/pencabutan Layanan dan/atau blacklist.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pengenaan sanksi berdasarkan ketentuan Kontrak Berlangganan tidak mengurangi kewajiban PELANGGAN untuk melunasi seluruh tagihan/tunggakan/denda kepada TELKOM.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dengan ini memahami, mengetahui dan menyatakan bahwa ketentuan dalam Kontrak Berlangganan merupakan pemberitahuan/informasi tentang kemungkinan dikenakannya sanksi tersebut, oleh karena itu tidak ada kewajiban bagi TELKOM untuk memberitahukan terlebih dahulu kepada PELANGGAN atas pengenaan sanksi dimaksud.</li>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pelanggaran yang dilakukan PELANGGAN terhadap ketentuan dalam Kontrak Berlangganan dapat dikenakan sanksi berupa isolir Layanan, termasuk denda keterlambatan, ganti rugi Fraud, dan denda pengakhiran, downgrade, pemutusan/pencabutan Layanan dan/atau blacklist.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pengenaan sanksi berdasarkan ketentuan Kontrak Berlangganan tidak mengurangi kewajiban PELANGGAN untuk melunasi seluruh tagihan/tunggakan/denda kepada TELKOM.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">PELANGGAN dengan ini memahami, mengetahui dan menyatakan bahwa ketentuan dalam Kontrak Berlangganan merupakan pemberitahuan/informasi tentang kemungkinan dikenakannya sanksi tersebut, oleh karena itu tidak ada kewajiban bagi TELKOM untuk memberitahukan terlebih dahulu kepada PELANGGAN atas pengenaan sanksi dimaksud.</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:0; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 8<br>PEMBATASAN TANGGUNG JAWAB TELKOM</div>
+        <div style="font-weight:bold; text-align:center; margin-top:0; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 8<br>PEMBATASAN TANGGUNG JAWAB TELKOM</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <p style="text-align:justify; margin:0 0 1px 0; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM dibebaskan dari tanggung jawab atas pembayaran kompensasi atau kerugian yang ditanggung oleh PELANGGAN, baik kerugian langsung ataupun tidak langsung sebagai akibat dari berfungsinya atau tidak berfungsinya sambungan Layanan TELKOM, karena :</p>
-        <ol type="a" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kerusakan atau gangguan Layanan TELKOM akibat kesalahan atau kelalaian PELANGGAN;</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Perubahan Jaringan TELKOM, perubahan nomor, atau jaringan telekomunikasi TELKOM yang bukan disebabkan oleh kesalahan atau kelalaian TELKOM;</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kegagalan interkoneksi Jaringan dengan penyelenggara telekomunikasi lain;</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kesalahan tagihan akibat dari akses/pemakaian Layanan yang disediakan oleh penyelenggara jasa telekomunikasi lain di luar TELKOM;</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kerusakan akibat peristiwa/kejadian diluar batas kendali normal TELKOM (Keadaan Kahar).</li>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <p style="text-align:justify; margin:0 0 1px 0; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">TELKOM dibebaskan dari tanggung jawab atas pembayaran kompensasi atau kerugian yang ditanggung oleh PELANGGAN, baik kerugian langsung ataupun tidak langsung sebagai akibat dari berfungsinya atau tidak berfungsinya sambungan Layanan TELKOM, karena :</p>
+        <ol type="a" style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Kerusakan atau gangguan Layanan TELKOM akibat kesalahan atau kelalaian PELANGGAN;</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Perubahan Jaringan TELKOM, perubahan nomor, atau jaringan telekomunikasi TELKOM yang bukan disebabkan oleh kesalahan atau kelalaian TELKOM;</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Kegagalan interkoneksi Jaringan dengan penyelenggara telekomunikasi lain;</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Kesalahan tagihan akibat dari akses/pemakaian Layanan yang disediakan oleh penyelenggara jasa telekomunikasi lain di luar TELKOM;</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Kerusakan akibat peristiwa/kejadian diluar batas kendali normal TELKOM (Keadaan Kahar).</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 9<br>KEADAAN KAHAR</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 9<br>KEADAAN KAHAR</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Keadaan kahar adalah keadaan-keadaan diluar kekuasaan salah satu atau para pihak yang mengakibatkan pihak dimaksud tidak dapat melaksanakan kewajibannya berdasarkan Kontrak Berlangganan ini. Keadaaan kahar meliputi gempa bumi, angin taufan, banjir besar, kebakaran besar, tanah longsor, wabah penyakit, dan pemogokan umum, huru-hara, perang, sabotase, pemberontakan, kerusakan jaringan akibat perbuatan pihak ketiga, putus aliran listrik umum/PLN diluar kemampuan Para Pihak untuk mengatasinya, kebijakan pemerintah dan hal-hal lain sejenis yang berada diluar kekuasaan atau kemampuan para pihak.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal terjadi keadaan kahar sebagaimana dimaksud ayat (1) Pasal ini, maka pihak yang mengalami keadaan kahar harus memberitahukan secara tertulis mengenai terjadinya keadaan kahar tersebut kepada Pihak lainnya paling lambat 14 (empat belas) hari kalender sejak saat terjadinya keadaan kahar tersebut.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Semua kerugian dan biaya salah satu pihak atau para pihak yang timbul akibat peristiwa keadaan kahar tidak menjadi tanggung-jawab pihak lainnya.</li>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Keadaan kahar adalah keadaan-keadaan diluar kekuasaan salah satu atau para pihak yang mengakibatkan pihak dimaksud tidak dapat melaksanakan kewajibannya berdasarkan Kontrak Berlangganan ini. Keadaaan kahar meliputi gempa bumi, angin taufan, banjir besar, kebakaran besar, tanah longsor, wabah penyakit, dan pemogokan umum, huru-hara, perang, sabotase, pemberontakan, kerusakan jaringan akibat perbuatan pihak ketiga, putus aliran listrik umum/PLN diluar kemampuan Para Pihak untuk mengatasinya, kebijakan pemerintah dan hal-hal lain sejenis yang berada diluar kekuasaan atau kemampuan para pihak.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Dalam hal terjadi keadaan kahar sebagaimana dimaksud ayat (1) Pasal ini, maka pihak yang mengalami keadaan kahar harus memberitahukan secara tertulis mengenai terjadinya keadaan kahar tersebut kepada Pihak lainnya paling lambat 14 (empat belas) hari kalender sejak saat terjadinya keadaan kahar tersebut.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Semua kerugian dan biaya salah satu pihak atau para pihak yang timbul akibat peristiwa keadaan kahar tidak menjadi tanggung-jawab pihak lainnya.</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 10<br>PEMUTUSAN KONTRAK</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 10<br>PEMUTUSAN KONTRAK</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila pemerintah Republik Indonesia mengundangkan peraturan dan/atau menetapkan kebijakan baru yang mengakibatkan Kontrak Berlangganan ini tidak mungkin dilaksanakan, para pihak dapat mengakhiri Kontrak Berlangganan ini tanpa adanya tuntutan apapun atau beban keuangan atau kewajiban apapun kepada pihak lainnya.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">TELKOM berhak untuk mengakhiri Kontrak Berlangganan ini secara sepihak tanpa pemberitahuan apapun dengan ketentuan sebagai berikut:
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Apabila pemerintah Republik Indonesia mengundangkan peraturan dan/atau menetapkan kebijakan baru yang mengakibatkan Kontrak Berlangganan ini tidak mungkin dilaksanakan, para pihak dapat mengakhiri Kontrak Berlangganan ini tanpa adanya tuntutan apapun atau beban keuangan atau kewajiban apapun kepada pihak lainnya.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">TELKOM berhak untuk mengakhiri Kontrak Berlangganan ini secara sepihak tanpa pemberitahuan apapun dengan ketentuan sebagai berikut:
             <br>a. Apabila PELANGGAN tetap tidak melakukan pembayaran dalam jangka waktu yang ditentukan dalam Kontrak atau Amandemen.
             <br>b. Apabila PELANGGAN melanggar Pasal 3 ayat (4) butir 4.3 dan 4.5 Lampiran II Kontrak Berlangganan ini.
             <br>c. Setelah TELKOM melakukan pemutusan atau isolir terhadap Layanan.
           </li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila pada saat Kontrak Berlangganan ini berakhir atau diakhiri masih terdapat kewajiban yang belum diselesaikan oleh salah satu pihak, maka berakhirnya atau diakhirinya Kontrak Berlangganan ini tidak akan mengakhiri kewajiban-kewajiban pihak tersebut sampai dengan diselesaikannya kewajiban-kewajiban tersebut sesuai dengan ketentuan dalam Kontrak Berlangganan ini.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Apabila pada saat Kontrak Berlangganan ini berakhir atau diakhiri masih terdapat kewajiban yang belum diselesaikan oleh salah satu pihak, maka berakhirnya atau diakhirinya Kontrak Berlangganan ini tidak akan mengakhiri kewajiban-kewajiban pihak tersebut sampai dengan diselesaikannya kewajiban-kewajiban tersebut sesuai dengan ketentuan dalam Kontrak Berlangganan ini.</li>
         </ol>
       </div>
 
       <!-- ==================== HALAMAN 7 ==================== -->
-      <div class="kfs-page" style="${PAGE_BASE} font-size:9pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
+      <div class="kfs-page" style="${PAGE_BASE} font-size:8pt; line-height:1.2; text-align:justify; font-family:Arial, Helvetica, sans-serif;">
         <br><br><br>
-        <div style="font-weight:normal; text-align:left; margin-top:0; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">
-          <ol start="4" style="margin:0 0 10px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-            <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Para Pihak sepakat untuk menyampingkan berlakunya ketentuan Pasal 1266 Kitab Undang-Undang Hukum Perdata Indonesia terhadap Kontrak Berlangganan ini, sehingga pemutusan Layanan dan/atau pengakhiran Kontrak Berlangganan ini dapat dilakukan tanpa perlu terlebih dahulu menunggu keputusan pengadilan.</li>
+        <div style="font-weight:normal; text-align:left; margin-top:0; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">
+          <ol start="4" style="margin:0 0 10px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+            <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Para Pihak sepakat untuk menyampingkan berlakunya ketentuan Pasal 1266 Kitab Undang-Undang Hukum Perdata Indonesia terhadap Kontrak Berlangganan ini, sehingga pemutusan Layanan dan/atau pengakhiran Kontrak Berlangganan ini dapat dilakukan tanpa perlu terlebih dahulu menunggu keputusan pengadilan.</li>
           </ol>
         </div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 11<br>PENYELESAIAN PERSELISIHAN</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 11<br>PENYELESAIAN PERSELISIHAN</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila terjadi perbedaan pendapat atau perselisihan dalam pelaksanaan dan/atau penafsiran Kontrak Berlangganan ini, sejauh mungkin Para Pihak akan menyelesaikan melalui musyawarah.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila musyawarah tidak mencapai kesepakatan, maka Para Pihak sepakat untuk menyelesaikannya melalui Pengadilan Negeri Jakarta Barat.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Selama perselisihan masih dalam proses penyelesaian, maka TELKOM dan PELANGGAN wajib untuk tetap melaksanakan kewajibannya berdasarkan Kontrak Berlangganan ini.</li>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Apabila terjadi perbedaan pendapat atau perselisihan dalam pelaksanaan dan/atau penafsiran Kontrak Berlangganan ini, sejauh mungkin Para Pihak akan menyelesaikan melalui musyawarah.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Apabila musyawarah tidak mencapai kesepakatan, maka Para Pihak sepakat untuk menyelesaikannya melalui Pengadilan Negeri Jakarta Barat.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Selama perselisihan masih dalam proses penyelesaian, maka TELKOM dan PELANGGAN wajib untuk tetap melaksanakan kewajibannya berdasarkan Kontrak Berlangganan ini.</li>
         </ol>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
 
-        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Pasal 12<br>PENUTUP</div>
+        <div style="font-weight:bold; text-align:center; margin-top:2px; margin-bottom:1px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Pasal 12<br>PENUTUP</div>
 
-        <div style="height:10px; line-height:10px; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
-        <ol style="margin:0 0 2px 14px; padding:0; z-index:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:9pt;">
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Apabila terjadi penambahan, pengurangan atau perubahan Layanan, akan dibuat secara tertulis dalam Amandemen dan merupakan bagian yang tak terpisahkan serta mempunyai kekuatan hukum yang sama dengan Kontrak Berlangganan ini.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Kontrak Berlangganan ini tunduk pada Hukum Negara Republik Indonesia.</li>
-          <li style="text-align:justify; font-size:9pt; font-family:Arial, Helvetica, sans-serif;">Dalam melaksanakan Kontrak Berlangganan ini Para Pihak wajib untuk mentaati ketentuan perundang-undangan atau peraturan-peraturan yang dikeluarkan oleh instansi yang berwenang yang berkaitan dengan Kontrak Berlangganan ini.</li>
+        <div style="height:10px; line-height:10px; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">&nbsp;</div>
+        <ol style="margin:0 0 2px 14px; padding:0; z-index:0; text-align:justify; font-family:Arial, Helvetica, sans-serif; font-size:8pt;">
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Apabila terjadi penambahan, pengurangan atau perubahan Layanan, akan dibuat secara tertulis dalam Amandemen dan merupakan bagian yang tak terpisahkan serta mempunyai kekuatan hukum yang sama dengan Kontrak Berlangganan ini.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Kontrak Berlangganan ini tunduk pada Hukum Negara Republik Indonesia.</li>
+          <li style="text-align:justify; font-size:8pt; font-family:Arial, Helvetica, sans-serif;">Dalam melaksanakan Kontrak Berlangganan ini Para Pihak wajib untuk mentaati ketentuan perundang-undangan atau peraturan-peraturan yang dikeluarkan oleh instansi yang berwenang yang berkaitan dengan Kontrak Berlangganan ini.</li>
         </ol>
       </div>
 
